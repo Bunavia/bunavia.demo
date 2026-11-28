@@ -81,7 +81,25 @@ dialog::backdrop{background:rgba(7,10,19,.55)}
     <label class="f" for="lp">Fjalëkalimi</label><input class="i" id="lp" type="password" autocomplete="current-password" required>
     <button class="btn" type="submit" style="width:100%;margin-top:16px">Hyr</button>
     <p class="msg" id="lmsg" role="status"></p>
-    <p style="font-size:13px;color:#5A6B80;margin:10px 0 0">Keni harruar fjalëkalimin? Hapni <a href="/" style="color:#1D6FD8;font-weight:700">bunavia.com</a> → <b>Kyçu</b> → <b>Keni harruar fjalëkalimin?</b>, shkruani email-in e agjentit dhe hapni linkun që ju vjen me email.</p>
+    <p style="margin:12px 0 0;text-align:center"><button class="btn gh sm" type="button" id="fgo">Harrova fjalëkalimin</button></p>
+  </form>
+  <form class="login" id="fpw" hidden novalidate>
+    <h1>Fjalëkalim i ri</h1>
+    <p>Shkruani email-in e agjentit. Ju dërgojmë një link për të vendosur fjalëkalim të ri.</p>
+    <label class="f" for="fe">Email</label><input class="i" id="fe" type="email" autocomplete="username" required>
+    <button class="btn" type="submit" style="width:100%;margin-top:16px">Dërgo linkun</button>
+    <button class="btn gh" type="button" id="fback" style="width:100%;margin-top:8px">Kthehu te hyrja</button>
+    <p class="msg" id="fmsg" role="status"></p>
+  </form>
+  <form class="login" id="npf" hidden novalidate>
+    <h1>Vendosni fjalëkalimin e ri</h1>
+    <p>Çfarëdo fjalëkalimi që zgjidhni vetë, me <b>të paktën 8 shenja</b>. Nuk keni nevojë të përdorni atë që ju propozon shfletuesi.</p>
+    <input type="email" id="npu" autocomplete="username" hidden>
+    <label class="f" for="np1">Fjalëkalimi i ri</label><input class="i" id="np1" type="password" autocomplete="new-password" required>
+    <label class="f" for="np2">Përsëriteni</label><input class="i" id="np2" type="password" autocomplete="new-password" required>
+    <label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-size:14px"><input type="checkbox" id="npshow"> Shfaq fjalëkalimin</label>
+    <button class="btn" type="submit" style="width:100%;margin-top:16px">Ruaj dhe vazhdo</button>
+    <p class="msg" id="npmsg" role="status"></p>
   </form>
   <form class="login" id="mfa" hidden novalidate>
     <h1>Verifikimi me dy hapa</h1>
@@ -464,7 +482,7 @@ dialog::backdrop{background:rgba(7,10,19,.55)}
   });
 
   // ---------- login ----------
-  function showLogin(m){$('app').hidden=true;$('mfa').hidden=true;$('who').hidden=true;$('login').hidden=false;$('lmsg').className='msg err';$('lmsg').textContent=m||''}
+  function showLogin(m){$('app').hidden=true;$('mfa').hidden=true;$('fpw').hidden=true;$('npf').hidden=true;$('who').hidden=true;$('login').hidden=false;$('lmsg').className='msg err';$('lmsg').textContent=m||''}
   // Agents must confirm a code from an authenticator app (2FA). The database only gives agent data
   // to a session that passed this step (aal2), so the check cannot be skipped in the browser.
   var mfaF=null;
@@ -505,7 +523,45 @@ dialog::backdrop{background:rgba(7,10,19,.55)}
     });
   }
   if(!sb){showLogin('Lidhja me Supabase nuk u ngarkua. Kontrolloni internetin.');return}
-  sb.auth.getSession().then(function(r){var s=r.data&&r.data.session;if(s)start(s.user);else showLogin('')});
+  // ---------- forgotten password (all inside the panel) ----------
+  function authErr(e){var m=String((e&&e.message)||''),l=m.toLowerCase(),sec=/after (\d+) seconds?/.exec(l);
+    if(sec)return 'Prisni '+sec[1]+' sekonda dhe provoni përsëri.';
+    if(l.indexOf('rate limit')>-1||l.indexOf('too many')>-1)return 'Janë dërguar shumë email-e brenda pak kohe. Prisni rreth 1 orë, ose përdorni linkun e fundit që ju ka ardhur.';
+    if(l.indexOf('different from the old')>-1||l.indexOf('same_password')>-1)return 'Ky është fjalëkalimi i vjetër. Zgjidhni një tjetër.';
+    if(l.indexOf('at least')>-1&&l.indexOf('character')>-1)return 'Fjalëkalimi duhet të ketë të paktën 8 shenja.';
+    if(l.indexOf('should contain')>-1)return 'Supabase kërkon edhe: '+m.replace(/^.*?:/,'').trim()+' (mund ta ndryshoni te Supabase → Authentication → Providers → Email → Password requirements).';
+    if(l.indexOf('weak')>-1||l.indexOf('pwned')>-1||l.indexOf('leaked')>-1)return 'Ky fjalëkalim është i njohur nga rrjedhjet e të dhënave në internet. Zgjidhni një tjetër.';
+    if(l.indexOf('session')>-1||l.indexOf('expired')>-1||l.indexOf('invalid')>-1)return 'Linku ka skaduar ose është përdorur. Kërkoni një link të ri.';
+    return 'Gabim: '+m}
+  function panel(id){['login','fpw','npf','mfa','app'].forEach(function(x){$(x).hidden=x!==id})}
+  $('fgo').addEventListener('click',function(){$('fe').value=$('le').value;$('fmsg').textContent='';panel('fpw');$('fe').focus()});
+  $('fback').addEventListener('click',function(){panel('login')});
+  $('fpw').addEventListener('submit',function(e){
+    e.preventDefault();var em=$('fe').value.trim(),m=$('fmsg');if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){m.className='msg err';m.textContent='Shkruani email-in.';return}
+    m.className='msg';m.textContent='Duke dërguar…';
+    sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname}).then(function(r){
+      if(r.error){m.className='msg err';m.textContent=authErr(r.error);return}
+      m.className='msg';m.textContent='U dërgua. Hapni email-in nga BUNAVIA dhe klikoni linkun (shikoni edhe te Spam). Përdorni vetëm linkun e fundit.';
+    });
+  });
+  $('npshow').addEventListener('change',function(){var t=this.checked?'text':'password';$('np1').type=t;$('np2').type=t});
+  $('npf').addEventListener('submit',function(e){
+    e.preventDefault();var a=$('np1').value,b=$('np2').value,m=$('npmsg');m.className='msg err';
+    if(a.length<8){m.textContent='Fjalëkalimi duhet të ketë të paktën 8 shenja.';return}
+    if(a!==b){m.textContent='Dy fjalëkalimet nuk janë të njëjta.';return}
+    m.className='msg';m.textContent='Duke ruajtur…';
+    sb.auth.updateUser({password:a}).then(function(r){
+      if(r.error){m.className='msg err';m.textContent=authErr(r.error);return}
+      $('np1').value='';$('np2').value='';try{history.replaceState(null,'',location.pathname)}catch(x){}
+      m.textContent='';start(r.data.user);
+    });
+  });
+  var recovering=/type=recovery/.test(location.hash);
+  sb.auth.onAuthStateChange(function(ev,session){
+    if(ev==='PASSWORD_RECOVERY'){recovering=true;$('npu').value=session&&session.user?session.user.email:'';$('who').hidden=true;panel('npf');$('np1').focus()}
+  });
+  if(/error_code=otp_expired|error=access_denied/.test(location.hash)){showLogin('Linku ka skaduar ose është përdorur. Klikoni “Harrova fjalëkalimin” për një link të ri.');try{history.replaceState(null,'',location.pathname)}catch(x){}return}
+  sb.auth.getSession().then(function(r){var s=r.data&&r.data.session;if(recovering)return;if(s)start(s.user);else showLogin('')});
   $('login').addEventListener('submit',function(e){
     e.preventDefault();var em=$('le').value.trim(),pw=$('lp').value;if(!em||!pw)return showLogin('Shkruani email-in dhe fjalëkalimin.');
     $('lmsg').className='msg';$('lmsg').textContent='Duke hyrë…';
