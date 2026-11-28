@@ -8,7 +8,7 @@ var BunaviaETicket = (function () {
       confirmed: 'Booking confirmed – your ticket is issued', ref: 'BUNAVIA reference', pnr: 'Airline booking code', issued: 'Issued on',
       hello: 'Hello', intro: 'Thank you for booking with BUNAVIA. Your ticket is issued. Please keep this e-ticket with you when you travel.',
       out: 'Outbound', ret: 'Return', flight: 'Flight', leg: 'Flight', dur: 'Duration', direct: 'Direct', change: 'Change in', layover: 'waiting time',
-      bagTitle: 'Baggage allowance', bagSub: 'Per passenger (adults and children), on every flight of this booking.', bagSmall: 'Small bag under the seat', bagTrolley: 'Cabin bag up to {kg} kg', bagHold: 'Checked bag up to 23 kg', inc: 'Included', notInc: 'Not included', incFare: 'Included in the fare', added: 'Added · {p} per passenger', perPax: 'per passenger', bagAcc: 'According to the fare', bagInfant: 'Infants: the airline’s baggage rules for infants apply.', bagNote: 'Sizes and weights are set by the airline and can differ slightly. Check them on the airline website before you travel.', bagShort: { small: 'small bag', trolley: 'cabin bag {kg} kg', hold: 'checked bag 23 kg' },
+      bagTitle: 'Baggage allowance', bagSub: 'Per passenger (adults and children), on every flight of this booking.', bagSmall: 'Small bag under the seat', bagTrolley: 'Cabin bag up to {kg} kg', bagHold: 'Checked bag up to {kg} kg', bagHoldN: 'Checked bag', bagCabN: 'Cabin bag', bagOr: 'Instead of the small bag', inc: 'Included', notInc: 'Not included', incFare: 'Included in the fare', added: 'Added · {p} per passenger', perPax: 'per passenger', bagAcc: 'According to the fare', bagInfant: 'Infants: the airline’s baggage rules for infants apply.', bagNote: 'Sizes and weights are set by the airline and can differ slightly. Check them on the airline website before you travel.', bagShort: { small: 'small bag', trolley: 'cabin bag {kg} kg', hold: 'checked bag {kg} kg' },
       cabin: 'Cabin', bag: 'Baggage', bagCabin: 'As included in the fare', bagChecked: '1 checked bag (23 kg) per passenger',
       pax: 'Passengers', name: 'Name', type: 'Type', tkt: 'Ticket number', seat: 'Seats', adult: 'Adult', child: 'Child', infant: 'Infant',
       byAirline: 'Issued by the airline', noSeat: 'At check-in',
@@ -29,7 +29,7 @@ var BunaviaETicket = (function () {
       confirmed: 'Buchung bestätigt – Ihr Ticket ist ausgestellt', ref: 'BUNAVIA-Buchungsnummer', pnr: 'Buchungscode der Airline', issued: 'Ausgestellt am',
       hello: 'Hallo', intro: 'Vielen Dank für Ihre Buchung bei BUNAVIA. Ihr Ticket ist ausgestellt. Bitte führen Sie dieses E-Ticket auf Ihrer Reise mit.',
       out: 'Hinflug', ret: 'Rückflug', flight: 'Flug', leg: 'Flug', dur: 'Dauer', direct: 'Direkt', change: 'Umsteigen in', layover: 'Wartezeit',
-      bagTitle: 'Freigepäck', bagSub: 'Pro Passagier (Erwachsene und Kinder), auf jedem Flug dieser Buchung.', bagSmall: 'Kleine Tasche unter dem Sitz', bagTrolley: 'Handgepäck bis {kg} kg', bagHold: 'Aufgabegepäck bis 23 kg', inc: 'Inklusive', notInc: 'Nicht inklusive', incFare: 'Im Tarif inklusive', added: 'Hinzugebucht · {p} pro Passagier', perPax: 'pro Passagier', bagAcc: 'Laut Tarif', bagInfant: 'Babys: Es gelten die Gepäckregeln der Airline für Babys.', bagNote: 'Maße und Gewichte legt die Airline fest; sie können leicht abweichen. Prüfen Sie sie vor der Reise auf der Website der Airline.', bagShort: { small: 'kleine Tasche', trolley: 'Handgepäck {kg} kg', hold: 'Aufgabegepäck 23 kg' },
+      bagTitle: 'Freigepäck', bagSub: 'Pro Passagier (Erwachsene und Kinder), auf jedem Flug dieser Buchung.', bagSmall: 'Kleine Tasche unter dem Sitz', bagTrolley: 'Handgepäck bis {kg} kg', bagHold: 'Aufgabegepäck bis {kg} kg', bagHoldN: 'Aufgabegepäck', bagCabN: 'Handgepäck', bagOr: 'Statt der kleinen Tasche', inc: 'Inklusive', notInc: 'Nicht inklusive', incFare: 'Im Tarif inklusive', added: 'Hinzugebucht · {p} pro Passagier', perPax: 'pro Passagier', bagAcc: 'Laut Tarif', bagInfant: 'Babys: Es gelten die Gepäckregeln der Airline für Babys.', bagNote: 'Maße und Gewichte legt die Airline fest; sie können leicht abweichen. Prüfen Sie sie vor der Reise auf der Website der Airline.', bagShort: { small: 'kleine Tasche', trolley: 'Handgepäck {kg} kg', hold: 'Aufgabegepäck {kg} kg' },
       cabin: 'Klasse', bag: 'Gepäck', bagCabin: 'Wie im Tarif enthalten', bagChecked: '1 Aufgabegepäck (23 kg) pro Passagier',
       pax: 'Passagiere', name: 'Name', type: 'Art', tkt: 'Ticketnummer', seat: 'Sitzplätze', adult: 'Erwachsener', child: 'Kind', infant: 'Kleinkind',
       byAirline: 'Von der Airline ausgestellt', noSeat: 'Beim Check-in',
@@ -50,7 +50,7 @@ var BunaviaETicket = (function () {
       confirmed: 'Réservation confirmée – votre billet est émis', ref: 'Référence BUNAVIA', pnr: 'Code de réservation de la compagnie', issued: 'Émis le',
       hello: 'Bonjour', intro: 'Merci d’avoir réservé avec BUNAVIA. Votre billet est émis. Gardez ce billet électronique avec vous pendant votre voyage.',
       out: 'Aller', ret: 'Retour', flight: 'Vol', leg: 'Vol', dur: 'Durée', direct: 'Direct', change: 'Correspondance à', layover: 'attente',
-      bagTitle: 'Bagages autorisés', bagSub: 'Par passager (adultes et enfants), sur chaque vol de cette réservation.', bagSmall: 'Petit sac sous le siège', bagTrolley: 'Bagage cabine jusqu’à {kg} kg', bagHold: 'Bagage en soute jusqu’à 23 kg', inc: 'Inclus', notInc: 'Non inclus', incFare: 'Inclus dans le tarif', added: 'Ajouté · {p} par passager', perPax: 'par passager', bagAcc: 'Selon le tarif', bagInfant: 'Bébés : les règles bagages de la compagnie pour les bébés s’appliquent.', bagNote: 'Les dimensions et poids sont fixés par la compagnie et peuvent varier légèrement. Vérifiez-les sur le site de la compagnie avant le voyage.', bagShort: { small: 'petit sac', trolley: 'bagage cabine {kg} kg', hold: 'bagage en soute 23 kg' },
+      bagTitle: 'Bagages autorisés', bagSub: 'Par passager (adultes et enfants), sur chaque vol de cette réservation.', bagSmall: 'Petit sac sous le siège', bagTrolley: 'Bagage cabine jusqu’à {kg} kg', bagHold: 'Bagage en soute jusqu’à {kg} kg', bagHoldN: 'Bagage en soute', bagCabN: 'Bagage cabine', bagOr: 'Au lieu du petit sac', inc: 'Inclus', notInc: 'Non inclus', incFare: 'Inclus dans le tarif', added: 'Ajouté · {p} par passager', perPax: 'par passager', bagAcc: 'Selon le tarif', bagInfant: 'Bébés : les règles bagages de la compagnie pour les bébés s’appliquent.', bagNote: 'Les dimensions et poids sont fixés par la compagnie et peuvent varier légèrement. Vérifiez-les sur le site de la compagnie avant le voyage.', bagShort: { small: 'petit sac', trolley: 'bagage cabine {kg} kg', hold: 'bagage en soute {kg} kg' },
       cabin: 'Classe', bag: 'Bagages', bagCabin: 'Inclus dans le tarif', bagChecked: '1 bagage en soute (23 kg) par passager',
       pax: 'Passagers', name: 'Nom', type: 'Type', tkt: 'Numéro de billet', seat: 'Sièges', adult: 'Adulte', child: 'Enfant', infant: 'Bébé',
       byAirline: 'Émis par la compagnie', noSeat: 'À l’enregistrement',
@@ -71,7 +71,7 @@ var BunaviaETicket = (function () {
       confirmed: 'Rezervimi u konfirmua – bileta juaj është lëshuar', ref: 'Referenca BUNAVIA', pnr: 'Kodi i rezervimit i kompanisë ajrore', issued: 'Lëshuar më',
       hello: 'Përshëndetje', intro: 'Faleminderit që rezervuat me BUNAVIA. Bileta juaj është lëshuar. Mbajeni këtë biletë elektronike me vete gjatë udhëtimit.',
       out: 'Vajtja', ret: 'Kthimi', flight: 'Fluturimi', leg: 'Fluturimi', dur: 'Kohëzgjatja', direct: 'Direkt', change: 'Ndërrim në', layover: 'pritje',
-      bagTitle: 'Bagazhi i lejuar', bagSub: 'Për çdo pasagjer (të rritur dhe fëmijë), në çdo fluturim të këtij rezervimi.', bagSmall: 'Çantë e vogël nën ulëse', bagTrolley: 'Bagazh dore deri në {kg} kg', bagHold: 'Bagazh i regjistruar deri në 23 kg', inc: 'I përfshirë', notInc: 'Nuk përfshihet', incFare: 'I përfshirë në tarifë', added: 'I shtuar · {p} për pasagjer', perPax: 'për pasagjer', bagAcc: 'Sipas tarifës', bagInfant: 'Foshnjat: vlejnë rregullat e kompanisë ajrore për bagazhin e foshnjave.', bagNote: 'Përmasat dhe peshat i cakton kompania ajrore dhe mund të ndryshojnë pak. Kontrollojini në faqen e kompanisë para udhëtimit.', bagShort: { small: 'çantë e vogël', trolley: 'bagazh dore {kg} kg', hold: 'bagazh i regjistruar 23 kg' },
+      bagTitle: 'Bagazhi i lejuar', bagSub: 'Për çdo pasagjer (të rritur dhe fëmijë), në çdo fluturim të këtij rezervimi.', bagSmall: 'Çantë e vogël nën ulëse', bagTrolley: 'Bagazh dore deri në {kg} kg', bagHold: 'Bagazh i regjistruar deri në {kg} kg', bagHoldN: 'Bagazh i regjistruar', bagCabN: 'Bagazh dore', bagOr: 'Në vend të çantës së vogël', inc: 'I përfshirë', notInc: 'Nuk përfshihet', incFare: 'I përfshirë në tarifë', added: 'I shtuar · {p} për pasagjer', perPax: 'për pasagjer', bagAcc: 'Sipas tarifës', bagInfant: 'Foshnjat: vlejnë rregullat e kompanisë ajrore për bagazhin e foshnjave.', bagNote: 'Përmasat dhe peshat i cakton kompania ajrore dhe mund të ndryshojnë pak. Kontrollojini në faqen e kompanisë para udhëtimit.', bagShort: { small: 'çantë e vogël', trolley: 'bagazh dore {kg} kg', hold: 'bagazh i regjistruar {kg} kg' },
       cabin: 'Klasa', bag: 'Bagazhi', bagCabin: 'Siç përfshihet në tarifë', bagChecked: '1 bagazh i regjistruar (23 kg) për pasagjer',
       pax: 'Pasagjerët', name: 'Emri', type: 'Lloji', tkt: 'Numri i biletës', seat: 'Ulëset', adult: 'I rritur', child: 'Fëmijë', infant: 'Foshnjë',
       byAirline: 'Lëshohet nga kompania ajrore', noSeat: 'Në check-in',
@@ -117,16 +117,19 @@ var BunaviaETicket = (function () {
   // What baggage each passenger has. New bookings save extras.bag; older ones only extras.baggage ('cabin' or 'checked').
   function bagInfo(ex) {
     var b = ex.bag || null;
-    if (b) return { small: b.small_item !== false, trolley: b.cabin === 'trolley' || b.cabin === 'added' ? true : b.cabin === 'small' ? false : null, cabAdded: b.cabin === 'added', cabUnit: Number(b.cabin_per_pax_eur || 0), kg: b.cabin_kg || 8, hold: b.checked || 'none', unit: Number(b.per_pax_eur || 0) };
-    return { small: true, trolley: null, kg: 8, hold: ex.baggage === 'checked' ? 'added' : 'unknown', unit: 0 };
+    if (b) return { small: b.small_item === null ? null : b.small_item !== false, size: b.small_size || '', one: b.cabin === 'one',
+      trolley: b.cabin === 'trolley' || b.cabin === 'added' || b.cabin === 'one' ? true : b.cabin === 'small' ? false : null, cabAdded: b.cabin === 'added', cabUnit: Number(b.cabin_per_pax_eur || 0),
+      kg: 'cabin_kg' in b ? b.cabin_kg : 8, hold: b.checked === 'airline' ? 'unknown' : (b.checked || 'none'), hk: 'kg' in b ? b.kg : 23, unit: Number(b.per_pax_eur || 0) };
+    return { small: true, trolley: null, kg: 8, hold: ex.baggage === 'checked' ? 'added' : 'unknown', hk: 23, unit: 0 };
   }
+  function kgT(s, kg, plain) { return kg ? s.replace('{kg}', kg) : plain; }
   function bagLine(ex, t) {
     var g = bagInfo(ex), a = [];
-    if (g.small) a.push(t.bagShort.small);
-    if (g.trolley) a.push(t.bagShort.trolley.replace('{kg}', g.kg));
-    if (g.hold === 'included' || g.hold === 'added') a.push(t.bagShort.hold);
-    if (g.trolley === null && g.hold === 'unknown') return t.bagAcc;
-    return a.join(' + ') + ' (' + t.perPax + ')';
+    if (g.small) a.push(t.bagShort.small + (g.size ? ' ' + g.size : ''));
+    if (g.trolley) a.push((g.one ? '/ ' : '') + kgT(t.bagShort.trolley, g.kg, t.bagCabN.toLowerCase()));
+    if (g.hold === 'included' || g.hold === 'added') a.push(kgT(t.bagShort.hold, g.hk, t.bagHoldN.toLowerCase()));
+    if (g.trolley === null && g.hold === 'unknown' && !g.small) return t.bagAcc;
+    return a.join(' + ').replace(' + / ', ' / ') + (g.trolley === null || g.hold === 'unknown' ? ' · ' + t.bagAcc : '') + ' (' + t.perPax + ')';
   }
   function bagTable(ex, t, pax) {
     var g = bagInfo(ex), OK = '#14663D', NO = '#8A5A00';
@@ -137,9 +140,9 @@ var BunaviaETicket = (function () {
     }
     var hold = g.hold === 'included' ? st(true, t.incFare) : g.hold === 'added' ? st(true, g.unit ? t.added.replace('{p}', money(g.unit)) : t.inc) : g.hold === 'none' ? st(false, t.notInc) : st(null, t.bagAcc);
     var h = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid ' + LINE + ';border-radius:12px;border-collapse:separate">' +
-      row('👜', t.bagSmall, st(g.small, g.small ? t.inc : t.notInc), true) +
-      row('🧳', t.bagTrolley.replace('{kg}', g.kg), g.trolley === null ? st(null, t.bagAcc) : g.cabAdded ? st(true, g.cabUnit ? t.added.replace('{p}', money(g.cabUnit)) : t.inc) : st(g.trolley, g.trolley ? t.inc : t.notInc)) +
-      row('🛄', t.bagHold, hold) + '</table>';
+      row('👜', t.bagSmall + (g.size ? ' (' + g.size + ')' : ''), g.small === null ? st(null, t.bagAcc) : st(g.small, g.small ? t.inc : t.notInc), true) +
+      row('🧳', kgT(t.bagTrolley, g.kg, t.bagCabN), g.trolley === null ? st(null, t.bagAcc) : g.one ? st(null, t.bagOr) : g.cabAdded ? st(true, g.cabUnit ? t.added.replace('{p}', money(g.cabUnit)) : t.inc) : st(g.trolley, g.trolley ? t.inc : t.notInc)) +
+      row('🛄', g.hold === 'unknown' ? t.bagHoldN : kgT(t.bagHold, g.hk, t.bagHoldN), hold) + '</table>';
     var hasInf = (pax || []).some(function (p) { return p.type === 'infant'; });
     h += '<div style="font:400 13px/1.5 ' + FONT + ';color:' + MUTED + ';padding:8px 2px 0">' + (hasInf ? esc(t.bagInfant) + ' ' : '') + esc(t.bagNote) + '</div>';
     return h;
