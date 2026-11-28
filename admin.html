@@ -82,6 +82,24 @@ dialog::backdrop{background:rgba(7,10,19,.55)}
     <button class="btn" type="submit" style="width:100%;margin-top:16px">Hyr</button>
     <p class="msg" id="lmsg" role="status"></p>
   </form>
+  <form class="login" id="mfa" hidden novalidate>
+    <h1>Verifikimi me dy hapa</h1>
+    <div id="mfaen" hidden>
+      <p>Për mbrojtjen e të dhënave të klientëve, paneli kërkon një kod nga telefoni çdo herë që hyni. Bëhet vetëm një herë:</p>
+      <ol style="padding-left:20px;line-height:1.6;margin:8px 0">
+        <li>Instaloni <b>Google Authenticator</b> ose <b>Microsoft Authenticator</b> në telefon.</li>
+        <li>Në aplikacion zgjidhni “+” dhe skanoni këtë kod QR.</li>
+        <li>Shkruani më poshtë kodin me 6 shifra që shfaq aplikacioni.</li>
+      </ol>
+      <div style="text-align:center;margin:10px 0"><img id="mfaqr" alt="Kodi QR për aplikacionin e verifikimit" width="190" height="190" style="background:#fff;border:1px solid #E3E9F1;border-radius:10px;padding:6px"></div>
+      <p style="font-size:13px;color:#5A6B80">Nuk mund ta skanoni? Shkruani këtë çelës në aplikacion: <code id="mfasec" style="word-break:break-all;user-select:all"></code></p>
+    </div>
+    <p id="mfaask" hidden>Hapni aplikacionin e verifikimit në telefon dhe shkruani kodin me 6 shifra për BUNAVIA.</p>
+    <label class="f" for="mfac">Kodi me 6 shifra</label><input class="i" id="mfac" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required>
+    <button class="btn" type="submit" style="width:100%;margin-top:16px">Konfirmo</button>
+    <button class="btn gh" type="button" id="mfaout" style="width:100%;margin-top:8px">Dil</button>
+    <p class="msg" id="mfamsg" role="status"></p>
+  </form>
   <section id="app" hidden>
     <div class="kpis">
       <button class="kpi hot" type="button" data-go="bookings" data-f="pending_payment"><b id="k1">–</b><span>Rezervime që presin pagesë</span></button>
@@ -445,12 +463,44 @@ dialog::backdrop{background:rgba(7,10,19,.55)}
   });
 
   // ---------- login ----------
-  function showLogin(m){$('app').hidden=true;$('who').hidden=true;$('login').hidden=false;$('lmsg').className='msg err';$('lmsg').textContent=m||''}
+  function showLogin(m){$('app').hidden=true;$('mfa').hidden=true;$('who').hidden=true;$('login').hidden=false;$('lmsg').className='msg err';$('lmsg').textContent=m||''}
+  // Agents must confirm a code from an authenticator app (2FA). The database only gives agent data
+  // to a session that passed this step (aal2), so the check cannot be skipped in the browser.
+  var mfaF=null;
+  function mfaMsg(t,ok){$('mfamsg').className='msg'+(ok?'':' err');$('mfamsg').textContent=t||''}
+  function openApp(user){me=user;$('mfa').hidden=true;$('login').hidden=true;$('app').hidden=false;$('who').hidden=false;$('whon').textContent=user.email;setTab('bookings');load()}
+  function askMfa(user){
+    $('login').hidden=true;$('app').hidden=true;$('mfa').hidden=false;$('who').hidden=false;$('whon').textContent=user.email;$('mfac').value='';mfaMsg('');
+    sb.auth.mfa.listFactors().then(function(r){
+      if(r.error)return mfaMsg('Verifikimi me dy hapa nuk u ngarkua: '+r.error.message);
+      var all=(r.data&&r.data.all)||[],ok=all.filter(function(f){return f.factor_type==='totp'&&f.status==='verified'})[0];
+      if(ok){mfaF=ok.id;$('mfaen').hidden=true;$('mfaask').hidden=false;$('mfac').focus();return}
+      $('mfaask').hidden=true;$('mfaen').hidden=false;mfaMsg('Duke përgatitur kodin QR…',true);
+      var old=all.filter(function(f){return f.status!=='verified'});
+      Promise.all(old.map(function(f){return sb.auth.mfa.unenroll({factorId:f.id})})).then(function(){
+        return sb.auth.mfa.enroll({factorType:'totp',friendlyName:'BUNAVIA '+new Date().toISOString().slice(0,10)});
+      }).then(function(e){
+        if(e.error)return mfaMsg('Kodi QR nuk u krijua: '+e.error.message+'. Te Supabase → Authentication → Multi-Factor, TOTP duhet të jetë i aktivizuar.');
+        mfaF=e.data.id;$('mfaqr').src=e.data.totp.qr_code;$('mfasec').textContent=e.data.totp.secret;mfaMsg('');$('mfac').focus();
+      });
+    });
+  }
+  $('mfa').addEventListener('submit',function(e){
+    e.preventDefault();var c=$('mfac').value.replace(/\D/g,'');if(c.length!==6||!mfaF)return mfaMsg('Shkruani kodin me 6 shifra.');
+    mfaMsg('Duke kontrolluar…',true);
+    sb.auth.mfa.challengeAndVerify({factorId:mfaF,code:c}).then(function(r){
+      if(r.error){$('mfac').value='';return mfaMsg('Kodi nuk është i saktë ose ka skaduar. Provoni kodin e ri nga aplikacioni.')}
+      sb.auth.getUser().then(function(u){openApp(u.data.user)});
+    });
+  });
+  $('mfaout').addEventListener('click',function(){sb.auth.signOut().then(function(){location.reload()})});
   function start(user){
-    sb.rpc('is_agent').then(function(r){
-      if(r.error)return showLogin('Paneli nuk është gati. Ekzekutoni bunavia-agents-setup.sql te Supabase.');
+    sb.rpc('agent_member').then(function(r){
+      if(r.error)return showLogin('Paneli nuk është gati. Ekzekutoni bunavia-agents-mfa.sql te Supabase.');
       if(!r.data){sb.auth.signOut();return showLogin('Kjo llogari nuk është agjent. Kërkoni qasje nga administratori.')}
-      me=user;$('login').hidden=true;$('app').hidden=false;$('who').hidden=false;$('whon').textContent=user.email;setTab('bookings');load();
+      sb.auth.mfa.getAuthenticatorAssuranceLevel().then(function(a){
+        if(a.data&&a.data.currentLevel==='aal2')openApp(user);else askMfa(user);
+      });
     });
   }
   if(!sb){showLogin('Lidhja me Supabase nuk u ngarkua. Kontrolloni internetin.');return}
