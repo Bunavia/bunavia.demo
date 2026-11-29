@@ -155,14 +155,14 @@ dialog::backdrop{background:rgba(7,10,19,.55)}
 
 <dialog id="std" aria-labelledby="stt" style="width:min(760px,calc(100% - 16px))">
   <div class="dh"><h2 id="stt">Statistika</h2><button class="btn gh sm" type="button" data-x>Mbyll</button></div>
-  <div style="padding:14px 18px"><div class="bar" style="margin:0 0 10px"><label style="font-size:14px">Periudha <select class="i" id="stp" style="width:auto"><option value="30">30 ditët e fundit</option><option value="90">90 ditët e fundit</option><option value="365">12 muajt e fundit</option><option value="0">Gjithë kohën</option></select></label></div><div id="stc"></div>
+  <div style="padding:14px 18px"><div class="bar" style="margin:0 0 10px"><label style="font-size:14px">Periudha <select class="i" id="stp" style="width:auto"><option value="30">30 ditët e fundit</option><option value="90">90 ditët e fundit</option><option value="365">12 muajt e fundit</option><option value="0">Gjithë kohën</option></select></label><span class="sp"></span><button class="btn gh sm" type="button" id="stcsv">⬇ Raporti CSV</button><button class="btn sm" type="button" id="stpdf">⬇ Raporti PDF</button></div><div id="stc"></div>
   <p style="font-size:12.5px;color:#5A6B80;margin:12px 0 0">Llogaritur nga të dhënat në databazë (rezervimet, kërkesat, regjistrimet). Vizitorët e faqes shihen te butoni 📈 Vizitorët.</p></div>
 </dialog>
 <dialog id="vsd" aria-labelledby="vst" style="width:min(980px,calc(100% - 16px))">
   <div class="dh"><h2 id="vst">Vizitorët e faqes</h2><button class="btn gh sm" type="button" data-x>Mbyll</button></div>
   <div style="padding:14px 18px">
     <div class="bar" style="margin:0 0 10px"><label style="font-size:14px">Periudha <select class="i" id="vsp" style="width:auto"><option value="1">Sot (24 orët e fundit)</option><option value="7">7 ditët e fundit</option><option value="30" selected>30 ditët e fundit</option><option value="90">90 ditët e fundit</option><option value="365">12 muajt e fundit</option></select></label>
-      <span class="sp"></span><button class="btn gh sm" type="button" id="vsr">Rifresko</button><button class="btn gh sm" type="button" id="vscsv">Shkarko gjurmët (CSV)</button></div>
+      <span class="sp"></span><button class="btn gh sm" type="button" id="vsr">Rifresko</button><button class="btn gh sm" type="button" id="vscsv">Gjurmët (CSV)</button><button class="btn gh sm" type="button" id="vsrcsv">⬇ Raporti CSV</button><button class="btn sm" type="button" id="vspdf">⬇ Raporti PDF</button></div>
     <div id="vsc"><p>Duke ngarkuar…</p></div>
     <h3 style="margin:18px 0 6px;font-size:16px">Gjurmët e fundit</h3>
     <p style="font-size:12.5px;color:#5A6B80;margin:0 0 8px">Çdo vizitë ka një kod të rastësishëm. Klikoni një vizitë për të parë rrugën e plotë: faqet, kërkimet, klikimet dhe hapat e rezervimit. Nuk ruhen IP, emra, email-e apo të dhëna të pasaportës.</p>
@@ -457,6 +457,112 @@ dialog::backdrop{background:rgba(7,10,19,.55)}
     var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download='bunavia-vizitoret.csv';document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},500);
   });
   $('stp').addEventListener('change',stats);
+
+  // ---------- detailed reports: CSV (opens in Excel) and PDF (print window -> "Save as PDF") ----------
+  // A report = {name, title, period, kpis:[[label,value]], tables:[{title, note?, head:[], rows:[[]]}]}
+  function periodText(days){var to=new Date(),from=days?new Date(Date.now()-days*864e5):null;return (from?dt(from).slice(0,10)+' – ':'Gjithë kohën deri më ')+dt(to).slice(0,10)}
+  function n2(v){return Math.round(Number(v||0)*100)/100}
+  function fileDate(){return new Date().toISOString().slice(0,10)}
+  function repCSV(R){
+    var c=function(v){v=v==null?'':String(v);if(/^[=+\-@]/.test(v))v="'"+v;return /[",;\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+    var L=[['BUNAVIA – '+R.title],['Periudha',R.period],['Krijuar',dt(new Date())+' nga '+(me&&me.email||'')],[]];
+    L.push(['PËRMBLEDHJE']);R.kpis.forEach(function(k){L.push([k[0],k[1]])});L.push([]);
+    R.tables.forEach(function(t){L.push([t.title.toUpperCase()]);if(t.note)L.push([t.note]);L.push(t.head);t.rows.forEach(function(r){L.push(r)});if(!t.rows.length)L.push(['(pa të dhëna)']);L.push([])});
+    var csv='﻿'+L.map(function(r){return r.map(c).join(',')}).join('\r\n');
+    var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=R.name+'-'+fileDate()+'.csv';document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},500);
+  }
+  function repPDF(R){
+    var e=esc,num=function(v){return typeof v==='number'||/^[€\d.,\s%–-]+$/.test(String(v))};
+    var h='<!doctype html><html lang="sq"><head><meta charset="utf-8"><title>'+e(R.name+'-'+fileDate())+'</title><style>'+
+      '@page{size:A4;margin:14mm 12mm}body{font:12px/1.45 Roboto,Arial,sans-serif;color:#0F1C2E;margin:0}'+
+      '.hd{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #0B1730;padding-bottom:8px;margin-bottom:12px}.hd b{font-size:20px;letter-spacing:.12em}.hd img{width:34px;vertical-align:middle;margin-right:8px}'+
+      'h1{font-size:18px;margin:0 0 2px}.sub{color:#5A6B80;margin:0 0 12px}.k{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px}.k div{border:1px solid #E3E9F1;border-radius:8px;padding:7px 9px}.k b{display:block;font-size:15px}.k span{color:#5A6B80;font-size:10.5px}'+
+      'h2{font-size:13.5px;margin:14px 0 4px;break-after:avoid}p.n{color:#5A6B80;margin:0 0 4px;font-size:11px}table{width:100%;border-collapse:collapse;margin-bottom:6px;break-inside:auto}tr{break-inside:avoid}'+
+      'th{background:#F1F5FA;text-align:left;font-size:10.5px;text-transform:uppercase;letter-spacing:.03em;color:#3A4B5E}th,td{padding:4px 6px;border-bottom:1px solid #E3E9F1;vertical-align:top}td.r,th.r{text-align:right;white-space:nowrap}'+
+      '.bar{display:inline-block;height:8px;background:#1D6FD8;border-radius:2px;vertical-align:middle;margin-right:6px}.ft{margin-top:16px;color:#8193A8;font-size:10px;border-top:1px solid #E3E9F1;padding-top:6px}'+
+      '</style></head><body><div class="hd"><div><img src="'+location.origin+'/eticket-logo.png" alt=""><b>BUNAVIA</b></div><div style="text-align:right;color:#5A6B80">Paneli i agjentëve<br>'+e(dt(new Date()))+'</div></div>'+
+      '<h1>'+e(R.title)+'</h1><p class="sub">Periudha: '+e(R.period)+'</p>'+
+      '<div class="k">'+R.kpis.map(function(k){return '<div><b>'+e(k[1])+'</b><span>'+e(k[0])+'</span></div>'}).join('')+'</div>';
+    R.tables.forEach(function(t){
+      var bi=t.bar!=null?t.bar:-1,mx=bi>-1?Math.max.apply(null,t.rows.map(function(r){return Number(r[bi])||0}).concat([1])):1;
+      h+='<h2>'+e(t.title)+'</h2>'+(t.note?'<p class="n">'+e(t.note)+'</p>':'')+(t.rows.length?'<table><thead><tr>'+t.head.map(function(x,i){var sm=t.rows.map(function(r){return r[i]}).filter(function(v){return v!==''&&v!=null})[0];return '<th'+(i&&sm!=null&&num(sm)?' class="r"':'')+'>'+e(x)+'</th>'}).join('')+'</tr></thead><tbody>'+
+        t.rows.map(function(r){return '<tr>'+r.map(function(v,i){var bar=i===bi?'<span class="bar" style="width:'+Math.max(2,Math.round((Number(v)||0)/mx*60))+'px"></span>':'';return '<td'+(i&&num(v)?' class="r"':'')+'>'+bar+e(v==null?'':v)+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table>':'<p class="n">Pa të dhëna në këtë periudhë.</p>');
+    });
+    h+='<p class="ft">BUNAVIA L.L.C., Hysni Gashi 73, Kati 3, Nr. 19, 10000 Prishtinë · Raport i brendshëm, vetëm për stafin.</p></body></html>';
+    var f=document.createElement('iframe');f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(f);
+    var d=f.contentWindow.document;d.open();d.write(h);d.close();
+    var go=function(){try{f.contentWindow.focus();f.contentWindow.print()}catch(x){}setTimeout(function(){f.remove()},60000)};
+    var im=d.querySelector('img');if(im&&!im.complete){im.onload=im.onerror=go}else setTimeout(go,150);
+  }
+  // Business report from the bookings and requests in the database (no names, emails or passport data)
+  function bizReport(){
+    var days=+$('stp').value,since=days?Date.now()-days*864e5:0,inP=function(x){return !since||Date.parse(x.created_at)>=since};
+    var B=(data.bookings||[]).filter(inP),isOk=function(b){return b.status==='paid'||b.status==='ticketed'},ok=B.filter(isOk);
+    var T=function(b){return b.trip||{}},X=function(b){return T(b).extras||{}},tot=function(a){return n2(a.reduce(function(t,b){return t+Number(b.total_eur||0)},0))};
+    var pc=function(a,n){return n?Math.round(a*100/n)+'%':'–'},P=function(b){return b.passengers||[]};
+    function group(fn,label){var m={};B.forEach(function(b){var k=fn(b);if(k==null||k==='')k='(pa të dhëna)';var g=m[k]||(m[k]={k:k,n:0,ok:0,eur:0,pax:0,c:0});g.n++;g.pax+=P(b).length;if(isOk(b)){g.ok++;g.eur+=Number(b.total_eur||0)}if(b.status==='cancelled')g.c++});
+      return Object.keys(m).map(function(k){return m[k]}).sort(function(a,b){return b.n-a.n||b.eur-a.eur}).map(function(g){return [label?label(g.k):g.k,g.n,g.ok,pc(g.ok,g.n),g.c,g.pax,n2(g.eur)]})}
+    var GH=['','Kërkesa','Të paguara','Konvertimi','Të anuluara','Pasagjerë','Vlera e paguar (€)'];
+    var gh=function(first){var h=GH.slice();h[0]=first;return h};
+    var ST={pending_payment:'Pret pagesë',paid:'E paguar',ticketed:'Me biletë',cancelled:'E anuluar'},PM={card:'Kartelë',apple_pay:'Apple Pay',google_pay:'Google Pay',bank_transfer:'Transfer bankar',office:'Në zyrë'},LG={sq:'Shqip',de:'Gjermanisht',fr:'Frëngjisht',en:'Anglisht'};
+    var lead=function(b){var d=Date.parse((T(b).dep||'')+'T12:00:00'),c=Date.parse(b.created_at);if(!d||!c)return null;var x=Math.round((d-c)/864e5);return x<=7?'a) 0–7 ditë':x<=30?'b) 8–30 ditë':x<=90?'c) 31–90 ditë':'d) mbi 90 ditë'};
+    var ad=0,ch=0,inf=0;B.forEach(function(b){P(b).forEach(function(p){if(p.type==='child')ch++;else if(p.type==='infant')inf++;else ad++})});
+    var sumX=function(k){return n2(B.filter(isOk).reduce(function(t,b){return t+Number(X(b)[k]||0)},0))};
+    var R={name:'bunavia-statistika',title:'Statistikat e biznesit',period:periodText(days),
+      kpis:[['Kërkesa për rezervim',B.length],['Të paguara / me biletë',ok.length+' ('+pc(ok.length,B.length)+')'],['Vlera e të paguarave','€'+tot(ok).toFixed(2)],['Mesatarja për rezervim',ok.length?'€'+n2(tot(ok)/ok.length).toFixed(2):'–'],
+        ['Presin pagesë',B.filter(function(b){return b.status==='pending_payment'}).length],['Të anuluara',B.filter(function(b){return b.status==='cancelled'}).length],['Pasagjerë (të rritur / fëmijë / foshnja)',ad+' / '+ch+' / '+inf],['Kërkesa për grupe',(data.groups||[]).filter(inP).length],
+        ['Të ardhura nga valixhet','€'+sumX('bag_total_eur').toFixed(2)],['Të ardhura nga bagazhi i dorës','€'+sumX('cabin_bag_total_eur').toFixed(2)],['Të ardhura nga ulëset','€'+sumX('seat_total_eur').toFixed(2)],['Kërkesa për ndryshime',(data.changes||[]).filter(inP).length]],
+      tables:[
+        {title:'Sipas muajit',head:gh('Muaji'),rows:group(function(b){return String(b.created_at||'').slice(0,7)}).sort(function(a,b){return a[0]<b[0]?-1:1}),bar:1},
+        {title:'Sipas ditës',head:gh('Dita'),rows:group(function(b){return String(b.created_at||'').slice(0,10)}).sort(function(a,b){return a[0]<b[0]?-1:1}),bar:1},
+        {title:'Statusi',head:['Statusi','Rezervime','Vlera (€)'],rows:group(function(b){return b.status},function(k){return ST[k]||k}).map(function(r){return [r[0],r[1],n2(B.filter(function(b){return (ST[b.status]||b.status)===r[0]}).reduce(function(t,b){return t+Number(b.total_eur||0)},0))]})},
+        {title:'Linjat',head:gh('Linja'),rows:group(function(b){return T(b).from&&T(b).to?T(b).from+' → '+T(b).to:''}),bar:1},
+        {title:'Kompanitë ajrore',head:gh('Kompania'),rows:group(function(b){return T(b).airline}),bar:1},
+        {title:'Lloji i udhëtimit',head:gh('Lloji'),rows:group(function(b){return T(b).trip},function(k){return {Return:'Vajtje-ardhje','One-way':'Vetëm vajtje','Multi-city':'Disa qytete'}[k]||k})},
+        {title:'Klasa',head:gh('Klasa'),rows:group(function(b){return T(b).cabin})},
+        {title:'Sa ditë para nisjes rezervojnë',head:gh('Koha'),rows:group(lead).sort(function(a,b){return a[0]<b[0]?-1:1})},
+        {title:'Mënyra e pagesës',head:gh('Pagesa'),rows:group(function(b){return b.payment_method},function(k){return PM[k]||k})},
+        {title:'Gjuha e klientit',head:gh('Gjuha'),rows:group(function(b){return b.language},function(k){return LG[k]||k})},
+        {title:'Shërbime shtesë',note:'Të ardhurat llogariten vetëm nga rezervimet e paguara.',head:['Shërbimi','Rezervime','Të ardhura (€)'],rows:[
+          ['Valixhe e shtuar',B.filter(function(b){var g=X(b).bag;return g?g.checked==='added':X(b).baggage==='checked'}).length,sumX('bag_total_eur')],
+          ['Bagazh dore i shtuar',B.filter(function(b){return (X(b).bag||{}).cabin==='added'}).length,sumX('cabin_bag_total_eur')],
+          ['Ulëse të zgjedhura',B.filter(function(b){return (X(b).seats||[]).length}).length,sumX('seat_total_eur')],
+          ['Kërkojnë ofertë sigurimi',B.filter(function(b){return X(b).insurance_offer}).length,'']]},
+        {title:'Regjistrime',head:['Lloji','Numri'],rows:[['Newsletter (të konfirmuar)',(data.news||[]).filter(function(x){return inP(x)&&x.confirmed_at}).length],['Newsletter (pa konfirmuar)',(data.news||[]).filter(function(x){return inP(x)&&!x.confirmed_at}).length],['Njoftime për çmime',(data.alerts||[]).filter(inP).length],['BUNAVIA Club',(data.club||[]).filter(inP).length],['Agjenci partnere',(data.agencies||[]).filter(inP).length],['Kërkesa për grupe',(data.groups||[]).filter(inP).length],['Vlerësime',(data.reviews||[]).filter(inP).length]]},
+        {title:'Të gjitha rezervimet',note:'Pa emra, email-e, telefona apo të dhëna të pasaportës.',head:['Referenca','Krijuar','Statusi','Linja','Nisja','Kthimi','Kompania','Pasagjerë','Pagesa','Gjuha','Totali (€)'],
+          rows:B.slice().sort(function(a,b){return a.created_at<b.created_at?-1:1}).map(function(b){var t=T(b);return [b.reference,dt(b.created_at),ST[b.status]||b.status,(t.from||'')+' → '+(t.to||''),t.dep||'',t.ret||'',t.airline||'',P(b).length,PM[b.payment_method]||b.payment_method||'',LG[b.language]||b.language||'',n2(b.total_eur)]})}
+      ]};
+    return R;
+  }
+  $('stcsv').addEventListener('click',function(){repCSV(bizReport())});
+  $('stpdf').addEventListener('click',function(){repPDF(bizReport())});
+  // Visitors report (site_stats with up to 200 rows per list)
+  function visReport(cb){
+    var days=+$('vsp').value;
+    sb.rpc('site_stats',{p_days:days,p_top:200}).then(function(r){
+      if(r.error){alert('Raporti nuk u krijua: '+r.error.message);return}
+      var s=r.data||{},f=s.funnel||{},pc=function(a,b){return b?Math.round(a/b*100)+'%':'–'};
+      var L=function(list,k,lab){return (list||[]).map(function(x){return [lab?lab(x[k]):x[k],x.n]})};
+      cb({name:'bunavia-vizitoret',title:'Vizitorët e faqes',period:periodText(days),
+        kpis:[['Vizita',s.visits||0],['Faqe të hapura',s.views||0],['Kërkime',s.searches||0],['Rezervime',s.bookings||0],['Kohëzgjatja mesatare',(s.avg_minutes||0)+' min'],['Konvertimi (vizitë → rezervim)',pc(f.booked,f.visits)],['Kërkuan fluturim',pc(f.search,f.visits)],['Hapën rezervimin',pc(f.checkout,f.search)]],
+        tables:[
+          {title:'Rruga e klientit',head:['Hapi','Vizita','Nga hapi i mëparshëm'],rows:[['Erdhën në faqe',f.visits||0,''],['Kërkuan fluturim',f.search||0,pc(f.search,f.visits)],['Hapën rezervimin',f.checkout||0,pc(f.checkout,f.search)],['Dërguan rezervimin',f.booked||0,pc(f.booked,f.checkout)]],bar:1},
+          {title:'Për ditë',head:['Dita','Vizita','Faqe','Kërkime','Rezervime'],rows:(s.by_day||[]).map(function(d){return [d.day,d.visits,d.views,d.searches,d.bookings]}),bar:1},
+          {title:'Sipas orës (ora e Kosovës)',head:['Ora','Vizita','Kërkime','Rezervime'],rows:(s.by_hour||[]).map(function(d){return [('0'+d.hour).slice(-2)+':00',d.visits,d.searches,d.bookings]}),bar:1},
+          {title:'Linjat e kërkuara',head:['Linja','Kërkime'],rows:L(s.routes,'route'),bar:1},
+          {title:'Nga erdhën',head:['Burimi','Vizita'],rows:L(s.referrers,'ref'),bar:1},
+          {title:'Fushatat (utm)',head:['Fushata','Vizita'],rows:L(s.campaigns,'utm'),bar:1},
+          {title:'Faqet',head:['Faqja','Hapje'],rows:L(s.pages,'page'),bar:1},
+          {title:'Klikimet',head:['Butoni / linku','Klikime'],rows:L(s.clicks,'label'),bar:1},
+          {title:'Pajisjet',head:['Pajisja','Vizita'],rows:L(s.devices,'dev',function(v){return ({m:'Celular',t:'Tablet',d:'Kompjuter'})[v]||v}),bar:1},
+          {title:'Gjuha',head:['Gjuha','Vizita'],rows:L(s.langs,'lang'),bar:1},
+          {title:'Shtetet',head:['Shteti','Vizita'],rows:L(s.countries,'country'),bar:1},
+          {title:'Gabime në faqe',head:['Gabimi','Herë'],rows:L(s.errors,'msg')}
+        ]});
+    });
+  }
+  $('vsrcsv').addEventListener('click',function(){visReport(repCSV)});
+  $('vspdf').addEventListener('click',function(){visReport(repPDF)});
 
   // ---------- list events ----------
   $('tabs').addEventListener('click',function(e){var b=e.target.closest('[data-tab]');if(b){$('q').value='';setTab(b.dataset.tab)}});
