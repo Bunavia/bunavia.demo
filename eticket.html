@@ -40,13 +40,14 @@ main{min-height:60vh}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   tr,table{page-break-inside:avoid;break-inside:avoid}
   /* keep the wide layout on paper, even when the phone screen is narrow */
-  #ticket .et-st{display:table-cell!important;width:auto!important;text-align:left!important;padding:10px 14px!important}
-  #ticket .et-st:last-child{text-align:right!important}
-  #ticket .et-hd td{display:table-cell!important;text-align:left!important}
-  #ticket .et-hd .et-r{text-align:right!important;padding-top:0!important}
+  #ticket .et-st{display:table-cell!important;width:auto!important;text-align:left!important;padding:0 6px 0 0!important}
+  #ticket .et-st:last-child{text-align:left!important}
+  #ticket .et-c3{display:table-cell!important;padding:12px 14px!important}
+  #ticket .et-hide{display:table-cell!important}
+  #ticket .et-ban{max-width:100mm!important;margin:0 auto!important}
+  #ticket{zoom:.8}
   #ticket .et-time{font-size:24px!important}
-  #ticket .et-p td{padding:10px 12px!important}
-  #ticket{zoom:.9}
+  #ticket .et-wrap{padding:0!important}
 }
 </style>
 </head>
@@ -100,7 +101,7 @@ main{min-height:60vh}
   function show(b){
     data=b;if(b.language&&UI[String(b.language).slice(0,2)]&&!show.chosen)lang=String(b.language).slice(0,2);
     applyUI();$('look').hidden=true;$('tools').hidden=false;
-    $('ticket').innerHTML=BunaviaETicket.render(b,{lang:lang,logo:'eticket-logo.png',test:test});
+    $('ticket').innerHTML=BunaviaETicket.render(b,{lang:lang,logo:'eticket-logo.png',banner:'eticket-banner.jpg',test:test});
     document.title=(test?'[TEST] ':'')+'E-ticket '+b.reference+' – BUNAVIA';
   }
   function ask(m,cls){applyUI();$('look').hidden=false;$('tools').hidden=true;$('ticket').innerHTML='';var g=$('msg');g.className='msg'+(cls?' '+cls:'');g.textContent=m||''}
