@@ -592,7 +592,7 @@ body.rmode header .tabs,body.rmode header #q{display:none}
 body.rmode header nav{margin-bottom:0}
 
 .hero>div{min-width:0}
-.hero h1{overflow-wrap:break-word;hyphens:auto}
+.hero h1{overflow-wrap:normal;hyphens:manual;text-wrap:balance}
 @media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:360px){.path li{font-size:15px}.path .dot{width:46px;height:46px}.path li.seg{margin:22px 4px 0}}
 
@@ -862,8 +862,8 @@ body.rmode .why{display:none}
 /* ---- mobile: the search comes first ---- */
 @media(max-width:760px){
   .hero .path{display:none}
-  .hero .mark{width:130px;margin:0 0 4px}
-  .hero h1{font-size:30px;margin-bottom:6px}
+  .hero .mark{width:104px;margin:0 0 6px}
+  .hero h1{font-size:clamp(24px,7.4vw,30px);margin-bottom:6px}
   .hero .lead{margin-bottom:14px}
 }
 /* ---- results: compact cards, total price, share ---- */
