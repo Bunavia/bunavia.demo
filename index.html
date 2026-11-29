@@ -2060,7 +2060,7 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
   function calFile(b){
     function go(){var c=window.BunaviaETicket&&window.BunaviaETicket.ics(Object.assign({},b,{language:(document.documentElement.lang||'en').slice(0,2)}));if(!c)return;
       var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([c],{type:'text/calendar;charset=utf-8'}));a.download='BUNAVIA-'+b.reference+'.ics';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500)}
-    if(window.BunaviaETicket)return go();var sc=document.createElement('script');sc.src='eticket-render.js?v=20261129b';sc.onload=go;document.head.appendChild(sc);
+    if(window.BunaviaETicket)return go();var sc=document.createElement('script');sc.src='eticket-render.js?v=20261129c';sc.onload=go;document.head.appendChild(sc);
   }
   function confPDF(b){
     var t=b.trip||{},E=escH,ST={pending_payment:T('Waiting for payment'),paid:T('Paid'),ticketed:T('Ticket issued'),cancelled:T('Cancelled')};
