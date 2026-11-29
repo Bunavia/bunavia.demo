@@ -847,13 +847,14 @@ dialog.bx .f input{font:400 16px Roboto,system-ui,sans-serif;padding:10px 12px;b
 .rc button{background:none;border:0;font:inherit;color:inherit;cursor:pointer;padding:7px 4px 7px 12px;min-height:34px}.rc button.rx{padding:7px 10px 7px 6px;color:#5A6B80;font-size:15px;line-height:1}
 .rc button:hover{text-decoration:underline}.rc button:focus-visible{outline:2px solid #1D6FD8;outline-offset:-2px}.rmode .recent{display:none}
 
-/* ---- why BUNAVIA strip ---- */
+/* ---- why BUNAVIA strip: one slim line ---- */
 .why{background:#fff;border-bottom:1px solid var(--line);padding:0!important}
-.why-l{list-style:none;margin:0 auto;padding:18px 0;display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
-.why-l li{display:flex;gap:10px;align-items:center;min-width:0}
-.why-i{flex:0 0 auto;width:40px;height:40px;border-radius:12px;background:#EAF2FB;color:#1D6FD8;display:grid;place-items:center}
-.why-l b{display:block;font-size:14px;line-height:1.25}.why-l span{display:block;font-size:12.5px;color:var(--muted);line-height:1.3}
-@media(max-width:900px){.why-l{grid-template-columns:1fr 1fr;gap:12px 10px}}
+.why-l{list-style:none;margin:0 auto;padding:12px 0;display:flex;flex-wrap:wrap;justify-content:center;gap:10px 34px}
+.why-l li{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--ink)}
+.why-l li b{font-weight:600;white-space:nowrap}
+.why-i{flex:0 0 auto;width:30px;height:30px;border-radius:50%;background:#EAF2FB;color:#1D6FD8;display:inline-flex;align-items:center;justify-content:center}
+.why-i svg{width:17px;height:17px;display:block}
+@media(max-width:700px){.why-l{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;padding:12px 0}.why-l li{font-size:13px}.why-l li b{white-space:normal;line-height:1.25}}
 body.rmode .why{display:none}
 /* ---- club: benefits behind a button ---- */
 .cl-more{margin:6px 0 18px;color:#fff!important;border-color:rgba(255,255,255,.45)!important}
@@ -1154,10 +1155,10 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
 
 <section class="why" id="why" aria-label="Why BUNAVIA">
   <div class="wrap"><ul class="why-l">
-    <li><span class="why-i" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="m9 12 2 2 4-4"/></svg></span><div><b>IATA accredited agent</b><span>Tickets issued directly with the airlines</span></div></li>
-    <li><span class="why-i" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="13" width="4" height="6" rx="1.5"/><rect x="17" y="13" width="4" height="6" rx="1.5"/></svg></span><div><b>Support 24/7</b><span>Live chat, WhatsApp and phone</span></div></li>
-    <li><span class="why-i" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span><div><b>Offices in Prishtina and Kamenica</b><span>Real people you can visit</span></div></li>
-    <li id="whyfee"><span class="why-i" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg></span><div><b>No service fee</b><span>You pay the fare, nothing on top</span></div></li>
+    <li><span class="why-i" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="m9 12 2 2 4-4"/></svg></span><b>IATA accredited agent</b></li>
+    <li><span class="why-i" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="13" width="4" height="6" rx="1.5"/><rect x="17" y="13" width="4" height="6" rx="1.5"/></svg></span><b>Support 24/7</b></li>
+    <li><span class="why-i" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span><b>Offices in Prishtina and Kamenica</b></li>
+    <li id="whyfee"><span class="why-i" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg></span><b>No service fee</b></li>
   </ul></div>
 </section>
 <section id="fares">
