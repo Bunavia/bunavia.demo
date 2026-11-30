@@ -1082,7 +1082,6 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
         <select id="cabin" class="cabin" aria-label="Cabin class"><option>Economy</option><option>Premium economy</option><option>Business</option><option>First class</option></select>
         <label class="chk"><input type="checkbox" id="direct"> Direct flights only</label>
         <label class="chk"><input type="checkbox" id="flex"> My dates are flexible (± 3 days)</label>
-        <label class="chk"><input type="checkbox" id="near"> Include nearby airports</label>
       </div>
       <div class="grid">
         <label class="f">From<input id="from" data-ac autocomplete="off" required placeholder="City or airport"></label>
@@ -1919,7 +1918,7 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
     var today=iso(new Date()),dep=/^\d{4}-\d\d-\d\d$/.test(u.get('dep')||'')&&u.get('dep')>=today?u.get('dep'):document.getElementById('dep').value;
     var ret=/^\d{4}-\d\d-\d\d$/.test(u.get('ret')||'')&&u.get('ret')>=dep?u.get('ret'):shift(dep,7);
     if(window.__setPax)window.__setPax(+u.get('ad')||1,+u.get('ch')||0,+u.get('inf')||0);
-    var p={a:u.get('from').slice(0,80),b:u.get('to').slice(0,80),dep:dep,ret:ret,trip:trip,cabin:u.get('cabin')||'Economy',legs:[],stops:u.get('direct')==='1'?1:0,flex:u.get('flex')==='1',near:u.get('near')==='1'};
+    var p={a:u.get('from').slice(0,80),b:u.get('to').slice(0,80),dep:dep,ret:ret,trip:trip,cabin:u.get('cabin')||'Economy',legs:[],stops:u.get('direct')==='1'?1:0,flex:u.get('flex')==='1'};
     if(['Economy','Premium economy','Business','First class'].indexOf(p.cabin)<0)p.cabin='Economy';
     fillForm(p);p.pax=document.getElementById('pax').value+' · '+p.cabin;
     doSearch(p,'replace');
