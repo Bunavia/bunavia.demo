@@ -69,6 +69,7 @@ dialog::backdrop{background:rgba(7,10,19,.55)}
 .pax td,.pax th{padding:6px 8px;font-size:13px}
 @media(max-width:820px){.kpis{grid-template-columns:1fr 1fr}.db{grid-template-columns:1fr}}
 #stc .kpis.stk{grid-template-columns:repeat(4,1fr)}@media(max-width:700px){#stc .kpis.stk{grid-template-columns:1fr 1fr}}
+.tkm{font-size:13px;margin:6px 0 4px}.tkm p{margin:4px 0}.tkm ol{list-style:none;margin:4px 0;padding:0;border:1px solid #E3E9F1;border-radius:10px;overflow:hidden}.tkm li{display:flex;justify-content:space-between;gap:10px;padding:6px 10px;border-top:1px solid #E3E9F1}.tkm li:first-child{border-top:0}.tkm li b{font-family:ui-monospace,Menlo,Consolas,monospace}.tkm li.ok b{color:#0B6B3A}.tkm li.miss b{color:#B42318}.tkm .err{color:#B42318}
 </style>
 </head>
 <body>
@@ -143,7 +144,7 @@ dialog::backdrop{background:rgba(7,10,19,.55)}
         <label class="f" for="fst">Statusi</label>
         <select class="i" id="fst"><option value="pending_payment">Pret pagesën</option><option value="paid">E paguar</option><option value="ticketed">Bileta e lëshuar (dërgon e-ticket)</option><option value="cancelled">Anuluar</option></select>
         <label class="f" for="fpnr">Kodi i kompanisë ajrore (PNR)</label><input class="i mono" id="fpnr" maxlength="20" autocapitalize="characters">
-        <label class="f" for="ftk">Numrat e biletave (një për pasagjer, me radhë)</label><textarea class="i mono" id="ftk" rows="4" maxlength="600"></textarea>
+        <label class="f" for="ftk">Numrat e biletave</label><textarea class="i mono" id="ftk" rows="4" maxlength="4000" placeholder="Ngjitni këtu numrat ashtu siç i kopjoni nga sistemi i kompanisë ajrore"></textarea><div id="ftkm" class="tkm" aria-live="polite"></div>
         <label class="f" for="fnote">Shënim i brendshëm</label><textarea class="i" id="fnote" rows="3" maxlength="2000"></textarea>
         <button class="btn" type="submit" style="margin-top:12px;width:100%">Ruaj</button>
         <p class="msg" id="bmsg" role="status"></p>
@@ -290,7 +291,7 @@ dialog::backdrop{background:rgba(7,10,19,.55)}
       '<span>Kërkesa</span><b>'+esc(ex.requests||'–')+'</b><span>Faturë</span><b>'+(ex.invoice?esc([ex.invoice.company,ex.invoice.vat,ex.invoice.address].filter(Boolean).join(', ')):'–')+'</b><span>Sigurim udhëtimi</span><b>'+(ex.insurance_offer?'⚠ Klienti kërkon ofertë':'–')+'</b><span>Pagesa</span><b>'+esc(({card:'Kartelë',apple_pay:'Apple Pay',google_pay:'Google Pay',bank_transfer:'Transfer bankar',office:'Në zyrë'})[b.payment_method]||b.payment_method)+' · '+eur(b.total_eur)+'</b><span>Gjuha</span><b>'+esc(b.language||'')+'</b></div></div>';
     h+='<div class="box"><h3>Kontakti</h3><div class="kv"><span>Email</span><a href="mailto:'+esc(b.contact_email)+'">'+esc(b.contact_email)+'</a><span>Telefoni</span><a href="https://wa.me/'+esc(String(b.contact_phone).replace(/\D/g,''))+'" target="_blank" rel="noopener">'+esc(b.contact_phone)+' (WhatsApp)</a><span>Krijuar</span><b>'+dt(b.created_at)+'</b>'+(b.updated_by?'<span>Ndryshuar</span><b>'+esc(b.updated_by)+' · '+dt(b.updated_at)+'</b>':'')+'</div></div>';
     $('bdl').innerHTML=h;
-    $('fst').value=b.status;$('fpnr').value=b.airline_pnr||'';$('ftk').value=(b.ticket_numbers||'').split(/\s*,\s*/).filter(Boolean).join('\n');$('fnote').value=b.agent_note||'';
+    $('fst').value=b.status;$('fpnr').value=b.airline_pnr||'';$('ftk').value=(b.ticket_numbers||'').split(/\s*,\s*/).filter(Boolean).join('\n');setTimeout(tkShow,0);$('fnote').value=b.agent_note||'';
     $('ftk').placeholder=(b.passengers||[]).map(function(p,i){return (i+1)+'. '+String(p.last||'').toUpperCase()+' '+(p.first||'')+' → 000-0000000000'}).join('\n');
     var a='<h3>Veprime</h3>';
     if(b.status==='ticketed'&&b.ticket_token)a+='<a class="btn gh sm" target="_blank" rel="noopener" href="eticket.html?t='+esc(b.ticket_token)+'">Hap e-ticket-in</a> ';
@@ -312,13 +313,28 @@ dialog::backdrop{background:rgba(7,10,19,.55)}
       m.className='msg ok';m.textContent=okText||'U ruajt.';openBooking(curB);$('bmsg').className='msg ok';$('bmsg').textContent=okText||'U ruajt.';
     });
   }
+  // Ticket numbers: the agent pastes them in any form (one line, with spaces, dashes or other text around them);
+  // we find each 13-digit number, write it as 724-2401234567 and show which passenger gets which number.
+  function tkFind(txt){var out=[],seen={},re=/(^|[^\d])(\d{3})[\s\-–]?(\d{10})(?!\d)/g,m;
+    while((m=re.exec(String(txt||'')))){var n=m[2]+'-'+m[3];if(!seen[n]){seen[n]=1;out.push(n)}}
+    return out}
+  function tkShow(){
+    var box=$('ftkm');if(!box||!curB)return;var raw=$('ftk').value,tk=tkFind(raw),P=curB.passengers||[];
+    if(!raw.trim()){box.innerHTML='';return}
+    var rows=P.map(function(p,i){return '<li class="'+(tk[i]?'ok':'miss')+'"><span>'+(i+1)+'. '+esc(String(p.last||'').toUpperCase())+' / '+esc(p.first||'')+'</span><b>'+(tk[i]?esc(tk[i]):'mungon')+'</b></li>'}).join('');
+    var extra=tk.length>P.length?'<p class="err">Ka '+(tk.length-P.length)+' numër më shumë se pasagjerë: '+esc(tk.slice(P.length).join(', '))+'</p>':'';
+    box.innerHTML='<p>U gjetën <b>'+tk.length+'</b> numra për <b>'+P.length+'</b> pasagjerë. Kontrolloni renditjen:</p><ol>'+rows+'</ol>'+extra;
+  }
+  function tkTidy(){var tk=tkFind($('ftk').value);if(tk.length)$('ftk').value=tk.join('\n');tkShow()}
+  $('ftk').addEventListener('input',tkShow);
+  $('ftk').addEventListener('paste',function(){setTimeout(tkTidy,0)});
+  $('ftk').addEventListener('blur',tkTidy);
   $('bdf').addEventListener('submit',function(e){
-    e.preventDefault();var st=$('fst').value,pnr=$('fpnr').value.trim().toUpperCase(),tk=$('ftk').value.split(/[\n,;]+/).map(function(x){return x.trim()}).filter(Boolean),m=$('bmsg');
+    e.preventDefault();var st=$('fst').value,pnr=$('fpnr').value.trim().toUpperCase(),tk=tkFind($('ftk').value),rest=$('ftk').value.replace(/(^|[^\d])\d{3}[\s\-–]?\d{10}(?!\d)/g,' ').replace(/[\s,;]+/g,''),m=$('bmsg');
     if(st==='ticketed'){
       if(!pnr){m.className='msg err';m.textContent='Shkruani PNR-në para se ta shënoni si "Bileta e lëshuar".';$('fpnr').focus();return}
       if(!/^[A-Z0-9]{5,8}$/.test(pnr)){m.className='msg err';m.textContent='PNR-ja duhet të ketë 5 deri në 8 shkronja ose numra, pa hapësira (p.sh. 6XK2PL).';$('fpnr').focus();return}
-      var badTk=tk.filter(function(x){return !/^\d{3}[- ]?\d{10}$/.test(x)});
-      if(badTk.length){m.className='msg err';m.textContent='Numri i biletës duhet të ketë 13 shifra, p.sh. 724-2401234567. Nuk është i saktë: '+badTk.join(', ');$('ftk').focus();return}
+      if(/\d{5,}/.test(rest)){m.className='msg err';m.textContent='Disa numra nuk kanë 13 shifra. Numri i biletës duhet të jetë si 724-2401234567. Kontrolloni: '+(rest.match(/\d{5,}/g)||[]).join(', ');$('ftk').focus();return}
       if(tk.length!==(curB.passengers||[]).length){m.className='msg err';m.textContent='Duhet një numër bilete për çdo pasagjer ('+(curB.passengers||[]).length+'). Tani janë '+tk.length+'.';$('ftk').focus();return}
       if(curB.status!=='ticketed'&&!confirm('Pas ruajtjes klientit i dërgohet automatikisht e-ticket-i me email. Vazhdo?'))return;
     }
