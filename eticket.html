@@ -49,6 +49,15 @@ main{min-height:60vh}
   #ticket .et-time{font-size:24px!important}
   #ticket .et-wrap{padding:0!important}
 }
+/* live flight status */
+.fs{max-width:720px;margin:0 auto 14px;background:#fff;border:1px solid #DCE5F0;border-radius:14px;padding:14px 16px;font:400 14px/1.5 Roboto,Arial,sans-serif;color:#0F1C2E}
+.fs h2{margin:0 0 8px;font:700 16px Roboto,Arial,sans-serif;display:flex;align-items:center;gap:8px}.fs h2 i{width:9px;height:9px;border-radius:50%;background:#0F8A4B;display:inline-block;animation:fsp 1.6s ease-in-out infinite}
+@keyframes fsp{50%{opacity:.3}}@media(prefers-reduced-motion:reduce){.fs h2 i{animation:none}}
+.fs-r{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:10px 0;border-top:1px solid #E3E9F1}.fs-r:first-of-type{border-top:0}
+.fs-f{font-weight:700}.fs-b{justify-self:end;align-self:start;font:700 12px Roboto,Arial,sans-serif;padding:3px 9px;border-radius:999px;background:#E7F5EE;color:#0B6B3A;white-space:nowrap}
+.fs-b.w{background:#FFF4DC;color:#7A4B00}.fs-b.x{background:#FDE7E5;color:#9B1C12}.fs-b.n{background:#EEF3FA;color:#33475C}
+.fs-d{grid-column:1/-1;color:#33475C}.fs-d b{color:#0F1C2E}.fs-d s{color:#8395AA}.fs small{display:block;color:#5A6B80;margin-top:6px;font-size:12px}
+@media print{.fs{display:none}}
 </style>
 </head>
 <body>
@@ -72,6 +81,7 @@ main{min-height:60vh}
       <p class="msg" id="msg" role="status" aria-live="polite"></p>
     </form>
   </div>
+  <div class="fs" id="fs" hidden aria-live="polite"></div>
   <div id="ticket"></div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -104,8 +114,8 @@ main{min-height:60vh}
     $('ticket').innerHTML=BunaviaETicket.render(b,{lang:lang,logo:'eticket-logo.png',banner:'eticket-banner.jpg',test:test});
     document.title=(test?'[TEST] ':'')+'E-ticket '+b.reference+' – BUNAVIA';
   }
-  function ask(m,cls){applyUI();$('look').hidden=false;$('tools').hidden=true;$('ticket').innerHTML='';var g=$('msg');g.className='msg'+(cls?' '+cls:'');g.textContent=m||''}
-  $('lang').addEventListener('change',function(){lang=this.value;show.chosen=true;try{localStorage.setItem('bv_lang',lang)}catch(e){}if(data)show(data);else applyUI()});
+  function ask(m,cls){live=null;if($('fs'))$('fs').hidden=true;applyUI();$('look').hidden=false;$('tools').hidden=true;$('ticket').innerHTML='';var g=$('msg');g.className='msg'+(cls?' '+cls:'');g.textContent=m||''}
+  $('lang').addEventListener('change',function(){lang=this.value;show.chosen=true;try{localStorage.setItem('bv_lang',lang)}catch(e){}if(data)show(data);else applyUI();fsDraw()});
   $('print').addEventListener('click',function(){window.print()});
   // Share the e-ticket link (WhatsApp, Mail, Messages...). A link is more reliable than a PDF from the print preview.
   function toast(m){var t=document.createElement('p');t.className='msg toast';t.setAttribute('role','status');t.textContent=m;document.body.appendChild(t);setTimeout(function(){t.remove()},2500)}
@@ -121,6 +131,39 @@ main{min-height:60vh}
   $('cal').addEventListener('click',function(){if(!data)return;var c=BunaviaETicket.ics(data,{lang:lang});if(!c)return;
     var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([c],{type:'text/calendar;charset=utf-8'}));a.download='BUNAVIA-'+data.reference+'.ics';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500)});
 
+
+  // ---------- live flight status (only for flights in the next 48 hours, only real airline data) ----------
+  var FS={
+    en:{h:'Live flight status',st:{Expected:'On time',Scheduled:'Scheduled',CheckIn:'Check-in open',Boarding:'Boarding',GateClosed:'Gate closed',Departed:'Departed',EnRoute:'In the air',Approaching:'Landing soon',Arrived:'Landed',Landed:'Landed',Delayed:'Delayed',Canceled:'Cancelled',CanceledUncertain:'May be cancelled',Diverted:'Diverted',Unknown:'No live data yet'},dep:'Departure',arr:'Arrival',term:'Terminal',gate:'Gate',desk:'Check-in desk',belt:'Baggage belt',late:'{m} min late',src:'Source: airline flight data, updated every few minutes. Local times.'},
+    de:{h:'Flugstatus live',st:{Expected:'Pünktlich',Scheduled:'Geplant',CheckIn:'Check-in offen',Boarding:'Boarding',GateClosed:'Gate geschlossen',Departed:'Abgeflogen',EnRoute:'In der Luft',Approaching:'Landeanflug',Arrived:'Gelandet',Landed:'Gelandet',Delayed:'Verspätet',Canceled:'Annulliert',CanceledUncertain:'Evtl. annulliert',Diverted:'Umgeleitet',Unknown:'Noch keine Live-Daten'},dep:'Abflug',arr:'Ankunft',term:'Terminal',gate:'Gate',desk:'Check-in-Schalter',belt:'Gepäckband',late:'{m} Min. Verspätung',src:'Quelle: Flugdaten der Airline, alle paar Minuten aktualisiert. Ortszeiten.'},
+    fr:{h:'Statut du vol en direct',st:{Expected:'À l’heure',Scheduled:'Prévu',CheckIn:'Enregistrement ouvert',Boarding:'Embarquement',GateClosed:'Porte fermée',Departed:'Parti',EnRoute:'En vol',Approaching:'En approche',Arrived:'Atterri',Landed:'Atterri',Delayed:'Retardé',Canceled:'Annulé',CanceledUncertain:'Annulation possible',Diverted:'Dérouté',Unknown:'Pas encore de données en direct'},dep:'Départ',arr:'Arrivée',term:'Terminal',gate:'Porte',desk:'Comptoir d’enregistrement',belt:'Tapis à bagages',late:'{m} min de retard',src:'Source : données de vol de la compagnie, mises à jour toutes les quelques minutes. Heures locales.'},
+    sq:{h:'Statusi i fluturimit live',st:{Expected:'Në kohë',Scheduled:'I planifikuar',CheckIn:'Check-in i hapur',Boarding:'Hipja në avion',GateClosed:'Porta e mbyllur',Departed:'U nis',EnRoute:'Në ajër',Approaching:'Po afrohet',Arrived:'Aterroi',Landed:'Aterroi',Delayed:'Me vonesë',Canceled:'I anuluar',CanceledUncertain:'Mund të anulohet',Diverted:'I devijuar',Unknown:'Ende pa të dhëna live'},dep:'Nisja',arr:'Mbërritja',term:'Terminali',gate:'Porta',desk:'Sportelet e check-in',belt:'Shiriti i bagazhit',late:'{m} min vonesë',src:'Burimi: të dhënat e fluturimit nga kompania ajrore, përditësohen çdo disa minuta. Oraret lokale.'}
+  };
+  var live=null,liveQ=null,liveT=0;
+  function fsMin(a,b){return Math.round((Date.parse(b.replace(' ','T')+':00Z')-Date.parse(a.replace(' ','T')+':00Z'))/60000)}
+  function fsDraw(){
+    var box=$('fs');if(!live||!live.length){box.hidden=true;return}
+    var t=FS[lang]||FS.en,e=function(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+    box.innerHTML='<h2><i aria-hidden="true"></i>'+e(t.h)+'</h2>'+live.map(function(f){
+      var late=f.depSched&&f.depNow?fsMin(f.depSched,f.depNow):0,st=f.status==='Expected'&&late>=15?'Delayed':f.status;
+      var cls=/^Cancel|Diverted/.test(st)?'x':st==='Delayed'?'w':st==='Unknown'?'n':'';
+      var hm=function(x){return String(x||'').slice(11,16)},dep=f.depNow&&f.depNow!==f.depSched?'<s>'+e(hm(f.depSched))+'</s> <b>'+e(hm(f.depNow))+'</b>':'<b>'+e(hm(f.depSched||f.booked))+'</b>';
+      var arr=f.arrNow&&f.arrNow!==f.arrSched?'<s>'+e(hm(f.arrSched))+'</s> <b>'+e(hm(f.arrNow))+'</b>':f.arrSched?'<b>'+e(hm(f.arrSched))+'</b>':'';
+      var x=[t.dep+' '+e(f.a)+' '+dep+(late>=15?' · '+e(t.late.replace('{m}',late)):'')];
+      if(arr)x.push(t.arr+' '+e(f.b)+' '+arr);
+      var y=[];if(f.depTerminal)y.push(t.term+' '+e(f.depTerminal));if(f.checkIn)y.push(t.desk+' '+e(f.checkIn));if(f.gate)y.push(t.gate+' <b>'+e(f.gate)+'</b>');if(f.belt)y.push(t.belt+' '+e(f.belt));
+      return '<div class="fs-r"><span class="fs-f">'+e(f.fn)+' · '+e(f.a)+' → '+e(f.b)+'</span><span class="fs-b '+cls+'">'+e(t.st[st]||st)+'</span><span class="fs-d">'+x.join('<br>')+(y.length?'<br>'+y.join(' · '):'')+'</span></div>';
+    }).join('')+'<small>'+e(t.src)+'</small>';
+    box.hidden=false;
+  }
+  function fsLoad(q){
+    liveQ=q;clearTimeout(liveT);
+    fetch(SB_URL+'/functions/v1/flight-status',{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+SB_KEY},body:JSON.stringify(Object.assign({action:'status'},q))})
+      .then(function(r){return r.ok?r.json():null}).then(function(j){
+        if(!j||!j.enabled){live=null;fsDraw();return}
+        live=j.flights||[];fsDraw();if(live.length)liveT=setTimeout(function(){fsLoad(liveQ)},5*60000);
+      }).catch(function(){});
+  }
   var sb=null;try{if(window.supabase)sb=window.supabase.createClient(SB_URL,SB_KEY)}catch(e){}
   function byRef(ref,last){
     if(!sb)return ask(u('off'));
@@ -128,7 +171,7 @@ main{min-height:60vh}
     sb.rpc('get_eticket_by_ref',{p_reference:ref,p_last_name:last}).then(function(r){
       if(r.error)return ask(u('off'));
       if(!r.data)return ask(u('nf'));
-      show(r.data);
+      show(r.data);fsLoad({ref:ref,last:last});
     }).catch(function(){ask(u('off'))});
   }
   $('lf').addEventListener('submit',function(e){
@@ -146,7 +189,7 @@ main{min-height:60vh}
     sb.rpc('get_eticket',{p_token:tok}).then(function(r){
       if(r.error)return ask(u('off'));
       if(!r.data)return ask(u('bad'));
-      show(r.data);
+      show(r.data);fsLoad({t:tok});
     }).catch(function(){ask(u('off'))});
     return;
   }
