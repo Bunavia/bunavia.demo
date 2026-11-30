@@ -255,6 +255,15 @@ var BunaviaETicket = (function () {
     };
   }
 
-  return { render: render, subject: subject, text: text, demo: demo, site: site, bagLine: bagLine, ics: ics, langs: Object.keys(L) };
+  // Plain baggage items of one passenger (used by the PDF e-ticket)
+  function bagItems(ex, t) {
+    var g = bagInfo(ex), a = [];
+    if (g.small) a.push(t.bagShort.small + (g.size ? ' ' + g.size : ''));
+    if (g.trolley) a.push((g.one ? t.bagOrShort + ' ' : '') + kgT(t.bagShort.trolley, g.kg, t.bagCabN.toLowerCase()));
+    if (g.hold === 'included' || g.hold === 'added') a.push(kgT(t.bagShort.hold, g.hk, t.bagHoldN.toLowerCase()));
+    return a.map(function (x) { return x.charAt(0).toUpperCase() + x.slice(1); });
+  }
+  return { render: render, subject: subject, text: text, demo: demo, site: site, bagLine: bagLine, ics: ics, langs: Object.keys(L),
+    labels: function (b, o) { return L[lng(b, o)]; }, lang: lng, day: day, money: money, segments: segments, tickets: tickets, bagItems: bagItems, dobTxt: dobTxt, hm: hm, mins: mins };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = BunaviaETicket;
