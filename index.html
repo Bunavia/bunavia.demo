@@ -1745,17 +1745,17 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
   var LHB={f:'Economy Basic',s:'40×30×15',c:0,k:0,a:23,ch0:1,L:{f:'Economy Basic',s:'40×30×15',c:8,k:23}};
   var BG={LH:LHB,LX:LHB,OS:LHB,SN:LHB,EN:LHB,
     EW:{f:'BASIC',s:'40×30×25',c:0,k:0,a:23},
-    WK:{f:'Economy',s:null,c:8,k:null},
-    GM:{f:'Economy',s:null,c:6,k:null},
+    WK:{f:'Economy Light',s:null,c:8,k:0},
+    GM:{f:'Basic',s:null,c:8,k:0},
     DE:{f:'Economy Zero',s:'40×30×15',c:0,k:0,a:20,L:{f:'Economy Zero',s:'40×30×15',c:null,k:null}},
-    TK:{f:'EcoFly',s:'4 kg',c:8,k:null},
+    TK:{f:'EcoFly',s:'4 kg',c:8,k:20},
     PC:{f:'Light',s:'40×30×15, 3 kg',c:0,k:0},
     VF:{f:'Basic',s:'40×30×15, 4 kg',c:0,k:0},
     XQ:{f:'SunLight',s:'40×30×20, 4 kg',c:0,k:0},
     W6:{f:'Basic',s:'40×30×20',c:0,ca:10,k:0},
     U2:{f:'Standard',s:'45×36×20',c:0,ca:15,k:0,a:23},
     FR:{f:'Basic',s:'40×30×20',c:0,ca:10,k:0},
-    DY:{f:'LowFare',s:'30×40×20',c:null,k:null},
+    DY:{f:'LowFare',s:'30×40×20',c:0,k:0},
     JU:{f:'Economy Light',s:null,c:8,k:0},
     A3:{f:'Light',s:'',c:8,one:1,k:0},
     OU:{f:'FlyEasy',s:null,c:8,k:0},
@@ -1768,7 +1768,7 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
     BT:{f:'Economy MINI',s:'40×30×15, 8 kg',c:0,k:0},
     AY:{f:'Superlight',s:'40×30×15',c:0,k:0,L:{f:'',s:null,c:null,k:null}},
     LO:{f:'Economy Saver',s:'',c:8,k:0},
-    TS:{f:'Eco Budget',s:'',c:'',k:null}};
+    TS:{f:'Eco Budget',s:'',c:'',k:0}};
   function isLong(o){return (o.legs||[]).concat(o.ret&&o.ret.legs||[]).some(function(l){return dist(l.a,l.b)>4000})}
   function bagRule(c,lng){var b=BG[c];if(!b)return {f:'',s:null,c:null,k:null,unk:1};if(lng&&b.L){var L=b.L;b={f:L.f,s:L.s,c:L.c,k:L.k,a:b.a,ca:b.ca}}else if(lng&&b.k===0&&!(CX[c]&&CX[c].lcc))b={f:b.f,s:b.s,c:b.c,k:null,one:b.one,a:b.a,ca:b.ca};return b}
   // Same shape as before for the checkout: trolley = a cabin bag is in the fare, unk = not confirmed
@@ -1785,7 +1785,7 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
     var cb=cabRule(o.al[0],isLong(o)),r=[];
     if(cb.f)r.push(['fam',T('Fare')+': '+AL[o.al[0]]+' '+cb.f]);
     r.push(['cab',cabText(cb)+(cb.trolley||cb.unk?'':'. '+T('Cabin bag not included, can be added'))+(cb.small===null&&(cb.trolley||cb.small===false)?'':'')]);
-    r.push(['chk',cb.k>0?T('1 checked bag ({kg} kg) included').replace('{kg}',cb.k):cb.k===0?T('Checked bag not included, can be added'):T('Checked bag according to the airline fare, confirmed before payment')]);
+    r.push(['chk',cb.k>0?T('1 checked bag ({kg} kg) included').replace('{kg}',cb.k):T('Checked bag not included, can be added')]);
     r.push(['chg',cb.ch0?T('No changes possible'):T('Changes according to the airline fare rules, shown before payment')]);
     r.push(['ref',T('Not refundable. Airport taxes can be refunded.')]);
     return r;
@@ -2933,11 +2933,11 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
   function cabUnit(){var c=(window.BV_CONFIG||{}).cabinBagEur||{shortHaul:25,longHaul:35};return (ctx.x.long?c.longHaul:c.shortHaul)*(ctx.x.dirs||1)}
   function cabAdded(){var cb=ctx.x.cab||{unk:1};return !cb.trolley&&!cb.unk&&$('ckcab').checked}
   function cabTotal(){return cabAdded()?cabUnit()*(ctx.n.a+ctx.n.c):0}
-  function bagTotal(){var b=(f.querySelector('[name=bag]:checked')||{}).value;if(b!=='checked'||ctx.x.bagIncl||ctx.x.cab.k==null)return 0;return bagUnit()*(ctx.n.a+ctx.n.c)}
+  function bagTotal(){var b=(f.querySelector('[name=bag]:checked')||{}).value;if(b!=='checked'||ctx.x.bagIncl)return 0;return bagUnit()*(ctx.n.a+ctx.n.c)}
   // Baggage of this booking, saved with it and shown on the confirmation, the PDF and the e-ticket
   function bagRec(){var added=(f.querySelector('[name=bag]:checked')||{}).value==='checked'&&!ctx.x.bagIncl;
     var cb=ctx.x.cab||{unk:1,small:null},ca=cabAdded();
-    return {fare:cb.f||null,cabin:cb.unk?'airline':cb.trolley?(cb.one?'one':'trolley'):ca?'added':'small',cabin_kg:cb.unk?null:(cb.kg||(ca?cb.ca||8:null)),small_item:cb.small,small_size:cb.size||null,cabin_per_pax_eur:ca?cabUnit():0,checked:ctx.x.bagIncl?'included':added?(cb.k===null||cb.k===undefined?'requested':'added'):cb.k===null||cb.k===undefined?'airline':'none',kg:ctx.x.bagKg||null,per_pax_eur:added?bagUnit():0,dirs:ctx.x.dirs||1}}
+    return {fare:cb.f||null,cabin:cb.unk?'airline':cb.trolley?(cb.one?'one':'trolley'):ca?'added':'small',cabin_kg:cb.unk?null:(cb.kg||(ca?cb.ca||8:null)),small_item:cb.small,small_size:cb.size||null,cabin_per_pax_eur:ca?cabUnit():0,checked:ctx.x.bagIncl?'included':added?'added':'none',kg:ctx.x.bagKg||null,per_pax_eur:added?bagUnit():0,dirs:ctx.x.dirs||1}}
   function bagUI(){
     var inp=f.querySelector('[name=bag][value=checked]'),lab=inp.closest('label'),sm=$('ckbagp');
     var cb=ctx.x.cab||{unk:1,small:null},kg=ctx.x.bagKg;
@@ -2947,9 +2947,8 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
     $('ckcabp').textContent=T('Goes in the overhead locker.')+' +'+ctx.fmt(cabUnit(),'EUR')+' '+T('per passenger')+(ctx.x.dirs>1?' ('+T('both flights')+')':'');
     var off=!!ctx.x.bagIncl;
     if(ctx.x.bagIncl)sm.textContent=T('1 checked bag ({kg} kg) is already included in this fare.').replace('{kg}',kg);
-    else if(cb.k==null)sm.textContent=T('We ask the airline for 1 checked bag per passenger. Our agent confirms the weight and the price with you before payment.');
     else sm.textContent=(kg?T('Up to {kg} kg.').replace('{kg}',kg)+' ':'')+'+'+ctx.fmt(bagUnit(),'EUR')+' '+T('per passenger')+(ctx.x.dirs>1?' ('+T('both flights')+')':'');
-    inp.disabled=off;lab.classList.toggle('off',off);if(off)f.querySelector('[name=bag][value=cabin]').checked=true;
+    inp.disabled=off;lab.hidden=off;lab.classList.toggle('off',off);if(off)f.querySelector('[name=bag][value=cabin]').checked=true;
     entryUI();
   }
   // Passport and visa: we never write the rules ourselves (they depend on the passport); we link the official sources.
