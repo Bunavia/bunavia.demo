@@ -142,7 +142,7 @@ dialog::backdrop{background:rgba(7,10,19,.55)}
       <div class="box">
         <h3>Puna e agjentit</h3>
         <label class="f" for="fst">Statusi</label>
-        <select class="i" id="fst"><option value="pending_payment">Pret pagesën</option><option value="paid">E paguar</option><option value="ticketed">Bileta e lëshuar (dërgon e-ticket)</option><option value="cancelled">Anuluar</option></select>
+        <select class="i" id="fst"><option value="pending_payment">Pret pagesën</option><option value="paid">E paguar → dërgo e-ticket</option><option value="ticketed" hidden>Bileta e lëshuar ✓</option><option value="cancelled">Anuluar</option></select>
         <label class="f" for="fpnr">Kodi i kompanisë ajrore (PNR)</label><input class="i mono" id="fpnr" maxlength="20" autocapitalize="characters">
         <label class="f" for="ftk">Numrat e biletave</label><textarea class="i mono" id="ftk" rows="4" maxlength="4000" placeholder="Ngjitni këtu numrat ashtu siç i kopjoni nga sistemi i kompanisë ajrore"></textarea><div id="ftkm" class="tkm" aria-live="polite"></div>
         <label class="f" for="fnote">Shënim i brendshëm</label><textarea class="i" id="fnote" rows="3" maxlength="2000"></textarea>
@@ -331,14 +331,17 @@ dialog::backdrop{background:rgba(7,10,19,.55)}
   $('ftk').addEventListener('blur',tkTidy);
   $('bdf').addEventListener('submit',function(e){
     e.preventDefault();var st=$('fst').value,pnr=$('fpnr').value.trim().toUpperCase(),tk=tkFind($('ftk').value),rest=$('ftk').value.replace(/(^|[^\d])\d{3}[\s\-–]?\d{10}(?!\d)/g,' ').replace(/[\s,;]+/g,''),m=$('bmsg');
+    // "E paguar" + PNR + ticket numbers = the ticket is issued: save as ticketed, the e-ticket goes out by email.
+    var auto=false;if(st==='paid'&&(pnr||tk.length||rest)){st='ticketed';auto=true}
     if(st==='ticketed'){
-      if(!pnr){m.className='msg err';m.textContent='Shkruani PNR-në para se ta shënoni si "Bileta e lëshuar".';$('fpnr').focus();return}
+      if(!pnr){m.className='msg err';m.textContent='Shkruani PNR-në që të dërgohet e-ticket-i.';$('fpnr').focus();return}
       if(!/^[A-Z0-9]{5,8}$/.test(pnr)){m.className='msg err';m.textContent='PNR-ja duhet të ketë 5 deri në 8 shkronja ose numra, pa hapësira (p.sh. 6XK2PL).';$('fpnr').focus();return}
       if(/\d{5,}/.test(rest)){m.className='msg err';m.textContent='Disa numra nuk kanë 13 shifra. Numri i biletës duhet të jetë si 724-2401234567. Kontrolloni: '+(rest.match(/\d{5,}/g)||[]).join(', ');$('ftk').focus();return}
       if(tk.length!==(curB.passengers||[]).length){m.className='msg err';m.textContent='Duhet një numër bilete për çdo pasagjer ('+(curB.passengers||[]).length+'). Tani janë '+tk.length+'.';$('ftk').focus();return}
-      if(curB.status!=='ticketed'&&!confirm('Pas ruajtjes klientit i dërgohet automatikisht e-ticket-i me email. Vazhdo?'))return;
+      if(curB.status!=='ticketed'&&!confirm('Rezervimi shënohet i paguar dhe klientit i dërgohet menjëherë e-ticket-i me email ('+curB.contact_email+'). Vazhdo?'))return;
     }
-    save({status:st,airline_pnr:pnr||null,ticket_numbers:tk.length?tk.join(', '):null,agent_note:$('fnote').value.trim()||null});
+    var okT=st==='ticketed'&&curB.status!=='ticketed'?'U ruajt. E-ticket-i u dërgua te '+curB.contact_email+'.':st==='paid'?'U ruajt si e paguar. Shtoni PNR-në dhe numrat e biletave, dhe pas ruajtjes e-ticket-i dërgohet automatikisht.':'';
+    save({status:st,airline_pnr:pnr||null,ticket_numbers:tk.length?tk.join(', '):null,agent_note:$('fnote').value.trim()||null},okT||undefined);
   });
   document.querySelectorAll('dialog').forEach(function(d){d.addEventListener('click',function(e){if(e.target===d||e.target.closest('[data-x]'))d.close()})});
 
