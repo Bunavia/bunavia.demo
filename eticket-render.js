@@ -113,14 +113,14 @@ var BunaviaETicket = (function () {
     if (s.arr && s.dep && s.arr.slice(0, 10) !== s.dep.slice(0, 10)) {
       var dd = Math.round((Date.parse(s.arr.slice(0, 10)) - Date.parse(s.dep.slice(0, 10))) / 864e5); if (dd > 0) plus = '<sup style="color:#B42318;font-size:12px"> +' + dd + '</sup>';
     }
-    var big = 'font:700 26px ' + FONT + ';color:' + INK + ';line-height:1.15', small = 'font:400 14px ' + FONT + ';color:#33475C;padding-top:4px';
+    var big = 'font:700 22px ' + FONT + ';color:' + INK + ';line-height:1.15', small = 'font:400 14px ' + FONT + ';color:#33475C;padding-top:4px';
     var dash = '<td valign="middle" style="padding:0"><div style="border-top:2px dashed #9FB3C8;height:0;font-size:0;line-height:0"></div></td>';
     return '<table class="et-fb" role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#EEF3FA;border-radius:8px;border-left:4px solid ' + BLUE + ';border-collapse:separate"><tr>' +
-      '<td class="et-c1" width="25%" valign="top" style="padding:12px 14px"><div class="et-time" style="' + big + '">' + esc(dTime) + '</div><div style="' + small + '">' + esc(s.ac || s.a) + ' (' + esc(s.a) + ')</div></td>' +
+      '<td class="et-c1" width="25%" valign="top" style="padding:12px 10px"><div class="et-time" style="' + big + '">' + esc(dTime) + '</div><div style="' + small + '">' + esc(s.ac || s.a) + ' (' + esc(s.a) + ')</div></td>' +
       '<td class="et-c2" width="22%" valign="middle" style="padding:12px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>' + dash +
-        '<td width="34" align="center" valign="middle" style="font:400 22px/22px ' + FONT + ';color:' + BLUE + ';padding:0 6px;height:22px">✈</td>' + dash + '</tr></table></td>' +
-      '<td class="et-c1" width="25%" valign="top" align="right" style="padding:12px 14px;text-align:right"><div class="et-time" style="' + big + '">' + esc(aTime) + plus + '</div><div style="' + small + '">' + esc(s.bc || s.b) + ' (' + esc(s.b) + ')</div></td>' +
-      '<td class="et-c3" width="28%" valign="top" style="padding:12px 14px 12px 18px;border-left:1px solid #D5DEE9"><div class="et-time" style="' + big + ';white-space:nowrap">' + esc(s.fn) + '</div><div style="' + small + '">' + esc(s.al || '') + (s.dur ? ' · ' + esc(s.dur) : '') + '</div></td>' +
+        '<td width="26" align="center" valign="middle" style="font:400 20px/22px ' + FONT + ';color:' + BLUE + ';padding:0 4px;height:22px">✈</td>' + dash + '</tr></table></td>' +
+      '<td class="et-c1" width="25%" valign="top" align="right" style="padding:12px 10px;text-align:right"><div class="et-time" style="' + big + '">' + esc(aTime) + plus + '</div><div style="' + small + '">' + esc(s.bc || s.b) + ' (' + esc(s.b) + ')</div></td>' +
+      '<td class="et-c3" width="28%" valign="top" style="padding:12px 10px 12px 12px;border-left:1px solid #D5DEE9"><div class="et-time et-fn" style="' + big + '">' + esc(s.fn) + '</div><div style="' + small + '">' + esc(s.al || '') + (s.dur ? ' · ' + esc(s.dur) : '') + '</div></td>' +
       '</tr></table>';
   }
 
@@ -138,34 +138,34 @@ var BunaviaETicket = (function () {
   function render(b, o) {
     o = o || {}; var l = lng(b, o), t = L[l], trip = b.trip || {}, segs = segments(trip), pax = b.passengers || [], tk = tickets(b.ticket_numbers);
     var ex = trip.extras || {}, seats = ex.seats || [], logo = o.logo || 'https://bunavia.com/eticket-logo.png', banner = o.banner || 'https://bunavia.com/eticket-banner.jpg';
-    var cab = t.classes[trip.cabin] || trip.cabin || t.classes.Economy, lab = 'font:700 13px ' + FONT + ';color:' + INK + ';padding:2px 14px 2px 0;white-space:nowrap', val = 'font:400 13px ' + FONT + ';color:' + INK + ';padding:2px 0;white-space:nowrap';
-    var h = '<style>@media (max-width:560px){.et-st{display:block!important;width:auto!important;text-align:left!important;padding:6px 0!important}' +
+    var cab = t.classes[trip.cabin] || trip.cabin || t.classes.Economy, lab = 'font:700 13px ' + FONT + ';color:' + INK + ';padding:2px 14px 2px 0;vertical-align:top', val = 'font:400 13px ' + FONT + ';color:' + INK + ';padding:2px 0;vertical-align:top';
+    var h = '<style>@media (min-width:641px){.et-fx td{white-space:nowrap}.et-fn{white-space:nowrap}.et-h1{font-size:30px!important}.et-time{font-size:26px!important}.et-tk{white-space:nowrap}}@media (max-width:640px){.et-st{display:block!important;width:auto!important;text-align:left!important;padding:6px 0!important}' +
       '.et-c2{display:none!important}.et-c1,.et-c3{padding:10px 8px!important}.et-c3{border-left:0!important}.et-st{border-left:0!important}.et-time{font-size:18px!important}.et-h1{font-size:21px!important}.et-p tr{display:block!important;border-bottom:1px solid #E3E9F1;padding:8px 0}.et-p th{display:none!important}.et-p td{display:block!important;border-bottom:0!important;padding:2px 0!important;font-size:13px!important;white-space:normal!important}.et-lb{display:inline!important;color:#5A6B80}.et-br{display:none}.et-sep{display:inline!important}.et-hide{display:none!important}.et-wrap{padding:0!important}.et-in>tbody>tr>td{padding-left:14px!important;padding-right:14px!important}.et-fx td{white-space:normal!important;padding:2px 8px 2px 0!important;vertical-align:top}.et-fx td+td{padding:2px 0!important}.et-p td.et-i{display:inline-block!important;margin-right:16px}.et-fb,.et-fb>tbody,.et-fb>tbody>tr{display:block!important;width:100%!important}.et-fb td.et-c1{display:inline-block!important;width:50%!important;box-sizing:border-box;vertical-align:top}.et-fb td.et-c3{display:block!important;width:auto!important;border-top:1px solid #D5DEE9!important;padding:8px!important}.et-c3 .et-time{white-space:normal!important}}@media (max-width:380px){.et-h1{font-size:18px!important}.et-bdg{padding:4px 8px 4px 6px!important}.et-bdg img{width:26px!important;height:24px!important}.et-bdg span{font-size:13px!important;letter-spacing:.1em!important;margin-left:6px!important}}</style>';
     h += '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#EEF2F7"><tr><td class="et-wrap" align="center" style="padding:24px 10px">';
     h += '<table class="et-in" role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:720px;background:#ffffff;border-collapse:separate;border-radius:14px;overflow:hidden;border:1px solid #DCE5F0;font-family:' + FONT + '">';
     h += '<tr><td style="height:6px;line-height:6px;font-size:0;background:' + NAVY + ';background-image:linear-gradient(90deg,' + NAVY + ' 0%,' + BLUE + ' 60%,#F5A524 100%)">&nbsp;</td></tr>';
     if (o.test) h += '<tr><td style="background:#B42318;color:#ffffff;text-align:center;font:700 13px ' + FONT + ';letter-spacing:.08em;padding:8px">' + esc(t.test) + '</td></tr>';
     // title + logo
-    h += '<tr><td style="padding:22px 28px 18px;background:#F3F7FC;border-bottom:1px solid #E3EAF3"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>' +
-      '<td class="et-h1" valign="middle" style="font:700 30px ' + FONT + ';color:' + INK + ';letter-spacing:.02em">' + esc(t.ticket) + '</td>' +
+    h += '<tr><td style="padding:22px 20px 18px;background:#F3F7FC;border-bottom:1px solid #E3EAF3"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>' +
+      '<td class="et-h1" valign="middle" style="font:700 21px ' + FONT + ';color:' + INK + '">' + esc(t.ticket) + '</td>' +
       '<td valign="middle" align="right"><span class="et-bdg" style="display:inline-block;white-space:nowrap;background:' + NAVY + ';border-radius:8px;padding:6px 12px 6px 8px"><img src="' + esc(logo) + '" width="34" height="32" alt="" style="display:inline-block;vertical-align:middle;border:0">' +
-      '<span style="display:inline-block;vertical-align:middle;margin-left:8px;font:700 17px ' + FONT + ';letter-spacing:.14em;color:#ffffff">BUNAVIA</span></span></td></tr></table></td></tr>';
+      '<span style="display:inline-block;vertical-align:middle;margin-left:8px;font:700 15px ' + FONT + ';letter-spacing:.12em;color:#ffffff">BUNAVIA</span></span></td></tr></table></td></tr>';
     // booking facts + customer service
     var facts = [[t.ref, '<b style="letter-spacing:.04em">' + esc(b.reference) + '</b>'], [t.pnr, '<b style="letter-spacing:.06em">' + esc(b.airline_pnr || '—') + '</b>'], [t.price, esc(money(b.total_eur)) + (t[b.payment_method] ? ' · ' + esc(t.paidWith) + ' ' + esc(t[b.payment_method]) : '')], [t.issued, esc(day(String(b.ticketed_at || '').slice(0, 10), t))]];
-    h += '<tr><td style="padding:18px 28px 4px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FAFBFD;border:1px solid #E3EAF3;border-radius:10px;border-collapse:separate"><tr>' +
-      '<td class="et-st" valign="top" width="62%" style="padding:12px 14px"><table class="et-fx" role="presentation" cellpadding="0" cellspacing="0">' + facts.map(function (f) { return '<tr><td style="' + lab + '">' + esc(f[0]) + ':</td><td style="' + val + '">' + f[1] + '</td></tr>'; }).join('') + '</table></td>' +
-      '<td class="et-st" valign="top" width="38%" style="padding:12px 14px;border-left:1px dashed #C9D6E5;font:400 13px/1.6 ' + FONT + ';color:' + INK + '"><b>' + esc(t.support) + '</b><br>' +
-        'Tel./WhatsApp <a href="tel:+38346100031" style="color:' + INK + ';text-decoration:none">+383 46 100 031</a><br>' +
+    h += '<tr><td style="padding:18px 20px 4px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FAFBFD;border:1px solid #E3EAF3;border-radius:10px;border-collapse:separate"><tr>' +
+      '<td valign="top" style="padding:12px 14px"><table class="et-fx" role="presentation" cellpadding="0" cellspacing="0">' + facts.map(function (f) { return '<tr><td style="' + lab + '">' + esc(f[0]) + ':</td><td style="' + val + '">' + f[1] + '</td></tr>'; }).join('') + '</table></td>' +
+      '</tr><tr><td valign="top" style="padding:10px 14px 12px;border-top:1px dashed #C9D6E5;font:400 13px/1.6 ' + FONT + ';color:' + INK + '"><b>' + esc(t.support) + '</b><br>' +
+        'Tel./WhatsApp <a href="tel:+38346100031" style="color:' + INK + ';text-decoration:none">+383 46 100 031</a> · ' +
         '<a href="mailto:info@bunavia.com" style="color:' + BLUE + ';text-decoration:none">info@bunavia.com</a></td>' +
       '</tr></table></td></tr>';
     // greeting
     var lead = pax[0] ? String((pax[0].first || '') + ' ' + (pax[0].last || '')).trim().toUpperCase() : '';
-    h += '<tr><td style="padding:16px 28px 4px;font:400 14px/1.6 ' + FONT + ';color:' + INK + '">' + esc(t.dear) + (lead ? ' ' + esc(lead) : '') + ',<br>' + esc(t.intro2) + '</td></tr>';
-    if (o.link) h += '<tr><td style="padding:10px 28px 0"><a href="' + esc(o.link) + '" style="display:inline-block;background:' + BLUE + ';color:#ffffff;text-decoration:none;font:700 14px ' + FONT + ';padding:10px 16px;border-radius:8px">' + esc(t.view) + '</a></td></tr>';
+    h += '<tr><td style="padding:16px 20px 4px;font:400 14px/1.6 ' + FONT + ';color:' + INK + '">' + esc(t.dear) + (lead ? ' ' + esc(lead) : '') + ',<br>' + esc(t.intro2) + '</td></tr>';
+    if (o.link) h += '<tr><td style="padding:10px 20px 0"><a href="' + esc(o.link) + '" style="display:inline-block;background:' + BLUE + ';color:#ffffff;text-decoration:none;font:700 14px ' + FONT + ';padding:10px 16px;border-radius:8px">' + esc(t.view) + '</a></td></tr>';
     // flights
     ['out', 'ret'].forEach(function (dir) {
       var list = segs.filter(function (s) { return (s.dir || 'out') === dir; }); if (!list.length) return;
-      h += '<tr><td style="padding:20px 28px 6px;font:700 14px ' + FONT + ';color:' + INK + '">' + esc(dir === 'ret' ? t.dirRet : t.dirOut) + ': ' + esc(day(list[0].dep, t)) + ' (' + esc(cab) + ')</td></tr>';
+      h += '<tr><td style="padding:20px 20px 6px;font:700 14px ' + FONT + ';color:' + INK + '">' + esc(dir === 'ret' ? t.dirRet : t.dirOut) + ': ' + esc(day(list[0].dep, t)) + ' (' + esc(cab) + ')</td></tr>';
       list.forEach(function (s, i) {
         h += '<tr><td style="padding:0 28px 6px">' + flightBox(s, t) + '</td></tr>';
         var n = list[i + 1];
@@ -173,16 +173,15 @@ var BunaviaETicket = (function () {
       });
     });
     // passengers
-    var th = 'font:700 12px ' + FONT + ';color:#33475C;padding:9px 10px;text-align:left;background:#EEF3FA;text-transform:uppercase;letter-spacing:.03em', td = 'font:400 13px ' + FONT + ';color:' + INK + ';padding:9px 10px;vertical-align:top;border-bottom:1px solid ' + LINE;
-    h += '<tr><td style="padding:12px 28px 0"><table class="et-p" role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>' +
-      '<th style="' + th + '">' + esc(t.colPax) + '</th><th style="' + th + '">' + esc(t.dob) + '</th><th style="' + th + '">' + esc(t.seat) + '</th><th style="' + th + '">' + esc(t.tkt) + '</th></tr>';
+    var th = 'font:700 12px ' + FONT + ';color:#33475C;padding:9px 8px;text-align:left;background:#EEF3FA;text-transform:uppercase;letter-spacing:.02em', td = 'font:400 13px ' + FONT + ';color:' + INK + ';padding:9px 8px;vertical-align:top;border-bottom:1px solid ' + LINE;
+    h += '<tr><td style="padding:12px 20px 0"><table class="et-p" role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>' +
+      '<th style="' + th + '">' + esc(t.colPax) + '</th><th style="' + th + '">' + esc(t.seat) + '</th><th style="' + th + '">' + esc(t.tkt) + '</th></tr>';
     pax.forEach(function (p, i) {
       var mine = seats.filter(function (s) { return s.pi === i || (s.pi == null && s.passenger && (s.passenger.toLowerCase() === ((p.first || '') + ' ' + (p.last || '')).trim().toLowerCase())); });
-      var st = p.type === 'infant' ? '—' : (mine.length ? mine.map(function (s) { return '<span style="white-space:nowrap"><b>' + esc(s.seat) + '</b> <span style="color:' + MUTED + ';font-size:12px">' + esc(s.flight) + '</span></span>'; }).join('<br>') : '<span style="color:' + MUTED + '">' + esc(t.noSeat) + '</span>');
-      h += '<tr><td style="' + td + '"><b>' + esc(String((p.last || '') + ' ' + (p.first || '')).trim().toUpperCase()) + '</b><div style="font-size:12px;color:' + MUTED + '">' + esc(t[p.type] || p.type || '') + '</div></td>' +
-        '<td class="et-i" style="' + td + ';white-space:nowrap">' + '<span class="et-lb" style="display:none">' + esc(t.dob) + ': </span>' + esc(dobTxt(p.dob)) + '</td>' +
+      var st = p.type === 'infant' ? '—' : (mine.length ? mine.map(function (s) { return '<b>' + esc(s.seat) + '</b> <span style="color:' + MUTED + ';font-size:12px">' + esc(s.flight) + '</span>'; }).join('<br>') : '<span style="color:' + MUTED + '">' + esc(t.noSeat) + '</span>');
+      h += '<tr><td style="' + td + '"><b>' + esc(String((p.last || '') + ' ' + (p.first || '')).trim().toUpperCase()) + '</b><div style="font-size:12px;color:' + MUTED + '">' + esc(t[p.type] || p.type || '') + (p.dob ? ' · ' + esc(t.dob) + ' ' + esc(dobTxt(p.dob)) : '') + '</div></td>' +
         '<td class="et-i" style="' + td + '">' + '<span class="et-lb" style="display:none">' + esc(t.seat) + ': </span>' + st + '</td>' +
-        '<td style="' + td + ';white-space:nowrap">' + '<span class="et-lb" style="display:none">' + esc(t.tkt) + ': </span>' + (tk[i] ? '<b class="et-tk" style="letter-spacing:.03em">' + esc(tk[i]) + '</b>' : '<span style="color:' + MUTED + '">' + esc(t.byAirline) + '</span>') + '</td>' +
+        '<td style="' + td + '">' + '<span class="et-lb" style="display:none">' + esc(t.tkt) + ': </span>' + (tk[i] ? '<b class="et-tk" style="letter-spacing:.03em">' + esc(tk[i]) + '</b>' : '<span style="color:' + MUTED + '">' + esc(t.byAirline) + '</span>') + '</td>' +
         '</tr>';
     });
     var hasInf = pax.some(function (p) { return p.type === 'infant'; });
@@ -191,9 +190,9 @@ var BunaviaETicket = (function () {
       '<div style="font:400 12px/1.5 ' + FONT + ';color:' + MUTED + ';padding:4px 0 0">' + (hasInf ? esc(t.bagInfant) + ' ' : '') + esc(t.bagNote) + '</div></td></tr>';
     // online check-in links (one per airline)
     var seen = {}, ci = segs.map(function (s) { return site(s.fn); }).filter(function (x) { if (!x || seen[x]) return false; seen[x] = 1; return true; });
-    if (ci.length) h += '<tr><td style="padding:10px 28px 0;font:400 13px ' + FONT + ';color:' + INK + '"><b>' + esc(t.onlineCi) + ':</b> ' + ci.map(function (x) { return '<a href="https://www.' + x + '" style="color:' + BLUE + ';text-decoration:none">' + esc(x) + '</a>'; }).join(' · ') + '</td></tr>';
+    if (ci.length) h += '<tr><td style="padding:10px 20px 0;font:400 13px ' + FONT + ';color:' + INK + '"><b>' + esc(t.onlineCi) + ':</b> ' + ci.map(function (x) { return '<a href="https://www.' + x + '" style="color:' + BLUE + ';text-decoration:none">' + esc(x) + '</a>'; }).join(' · ') + '</td></tr>';
     // bottom: the BUNAVIA logo only
-    h += '<tr><td style="padding:22px 0 0"></td></tr><tr><td align="center" style="padding:20px 28px;background:#F3F7FC;border-top:1px solid #E3EAF3"><a href="https://bunavia.com" style="text-decoration:none"><span style="display:inline-block;white-space:nowrap;background:' + NAVY + ';border-radius:10px;padding:8px 16px 8px 10px"><img src="' + esc(logo) + '" width="40" height="38" alt="" style="display:inline-block;vertical-align:middle;border:0">' +
+    h += '<tr><td style="padding:22px 0 0"></td></tr><tr><td align="center" style="padding:20px 20px;background:#F3F7FC;border-top:1px solid #E3EAF3"><a href="https://bunavia.com" style="text-decoration:none"><span style="display:inline-block;white-space:nowrap;background:' + NAVY + ';border-radius:10px;padding:8px 16px 8px 10px"><img src="' + esc(logo) + '" width="40" height="38" alt="" style="display:inline-block;vertical-align:middle;border:0">' +
       '<span style="display:inline-block;vertical-align:middle;margin-left:10px;font:700 20px ' + FONT + ';letter-spacing:.16em;color:#ffffff">BUNAVIA</span></span></a></td></tr>';
     h += '</table></td></tr></table>';
     return h;

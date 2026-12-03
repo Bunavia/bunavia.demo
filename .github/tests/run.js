@@ -103,6 +103,16 @@ function inDays(n) { const d = new Date(Date.now() + n * 864e5); return d.toISOS
       const w = await p.evaluate(() => [document.documentElement.scrollWidth, innerWidth]);
       ok(w[0] <= w[1] + 1, 'e-ticket fits a 320px phone');
       ok(await p.evaluate(() => /23 kg/.test(document.body.innerText)), 'e-ticket shows the checked bag weight');
+      // The email version must also fit a 360px phone in mail apps that ignore styles
+      for (const l of ['sq', 'en', 'de', 'fr']) {
+        const q = await b.newPage({ viewport: { width: 360, height: 800 } });
+        await q.route('**/*', (r) => (r.request().url().startsWith(BASE) ? r.continue() : r.abort()));
+        await q.goto(BASE + 'eticket.html?demo=1'); await q.waitForTimeout(300);
+        const w2 = await q.evaluate((l) => { const d = BunaviaETicket.demo(); const body = BunaviaETicket.render(d, { lang: l, logo: 'eticket-logo.png', link: '#' }).replace(/^<style>[\s\S]*?<\/style>/, '');
+          document.body.innerHTML = body; document.body.style.margin = '0'; return [document.documentElement.scrollWidth, innerWidth]; }, l);
+        ok(w2[0] <= w2[1] + 1, `e-ticket email (${l}) fits 360px without styles (${w2[0]})`);
+        await q.close();
+      }
       await c.close();
     }
   } catch (e) { fails.push('test crashed: ' + e.message); console.log(e); }
