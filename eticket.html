@@ -3,13 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="only light">
+<meta name="supported-color-schemes" content="light">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <title>E-ticket – BUNAVIA</title>
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="preload" href="/fonts/roboto-var.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/fonts/roboto.css">
 <style>
-:root{color-scheme:light}
+:root{color-scheme:only light}
+html{-webkit-text-size-adjust:100%;-moz-text-size-adjust:100%;text-size-adjust:100%}
 *{box-sizing:border-box}
 html,body{margin:0;background:#EEF2F7;color:#0F1C2E;font:400 16px/1.5 Roboto,system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
 .bar{position:sticky;top:0;z-index:5;background:#0B1730;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px max(16px,calc((100% - 680px)/2))}
@@ -30,6 +33,7 @@ main{min-height:60vh}
 .msg.info{color:#1D6FD8}
 :focus-visible{outline:3px solid #8FB4DE;outline-offset:2px}
 @media (max-width:480px){.bar .home span{display:none}.tools select{max-width:96px}.tools button{padding:7px 10px;font-size:13px}#cal .cl,#share .cl{display:none}}
+@media (max-width:380px){.bar{gap:6px;padding:8px 10px}.tools{gap:5px!important;flex-wrap:nowrap!important}.tools select{max-width:74px;font-size:13px}.tools button{padding:6px 8px;font-size:12px}}
 .msg.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#0F1C2E;color:#fff;padding:10px 16px;border-radius:10px;margin:0;z-index:9}
 @media print{
   @page{size:A4;margin:8mm}
@@ -85,7 +89,7 @@ main{min-height:60vh}
   <div id="ticket"></div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="eticket-render.js?v=20261130a"></script>
+<script src="eticket-render.js?v=20261203a"></script>
 <script>
 (function(){
   var SB_URL='https://sxhmsjnyddzdbexmrkok.supabase.co',SB_KEY='sb_publishable_Bq1gCMyeOtKvWzfjRb6hHw_dvPe2_ZQ';

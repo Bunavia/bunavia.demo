@@ -30,6 +30,7 @@
 <title>BUNAVIA – Your best way home and beyond</title>
 <link rel="preload" href="/fonts/roboto-var.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/fonts/roboto.css">
 <style>
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 :root{--night:#070a13;--ink:#0F1C2E;--bg:#F4F6F9;--card:#fff;--line:#D8DFE8;--muted:#4C5E73;--accent:#2F5D8C;--btn:#0F1C2E;--on-btn:#fff;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#E6E9EE;--bg:#080D17;--card:#0F1726;--line:#1E2B40;--muted:#9AABC0;--accent:#8FB4DE;--btn:#E6E9EE;--on-btn:#050811;color-scheme:dark}}
@@ -1049,6 +1050,7 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
       <div class="menu" id="menu" hidden>
         <a href="#" data-open="login" class="m-only">Log in</a>
         <a href="#" data-open="register" class="m-only">Register</a>
+        <a href="#" data-open="mybk" class="gone" id="mmybk">My bookings</a>
         <a href="#how">How it works</a>
         <a href="#agencies">For agencies</a>
         <a href="#club">BUNAVIA Club</a>
@@ -2106,6 +2108,7 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
   function busy(f,on){var b=f.querySelector('button[type=submit]');if(b)b.disabled=on}
   function lang(){return document.documentElement.lang||'en'}
   function show(p){
+    var toBk=p==='mybk';if(toBk)p=user?'account':'login';
     if(user&&(p==='login'||p==='register'))p='account';
     Object.keys(PANELS).forEach(function(k){$(PANELS[k]).hidden=(k!==p)});
     $('dtabs').hidden=!(p==='login'||p==='register'||p==='manage');
@@ -2113,6 +2116,7 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
     say('');
     if(p==='account')loadProfile();
     if(!d.open){d.showModal();try{d.focus({preventScroll:true})}catch(e){}}
+    if(toBk&&p==='account')setTimeout(function(){var x=d.querySelector('.abook');if(x)x.scrollIntoView({block:'start',behavior:'smooth'})},80);
   }
   window.__showAccount=show;
   function errText(e){
@@ -2142,17 +2146,29 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
       a.textContent=user?T('My account'):T('Log in');
     });
     document.querySelectorAll('#menu [data-open="register"]').forEach(function(a){a.classList.toggle('gone',!!user)});
+    var mb=$('mmybk');if(mb)mb.classList.toggle('gone',!user);
   }
 
+  // Bookings made without logging in (or by our agents) with the same confirmed email join the account once
+  var claimed=null,live=null,liveT=0;
   function loadBookings(){
     var box=$('ablist');if(!sb||!user||!box)return;
-    function q(cols){return sb.from('booking_requests').select(cols).order('created_at',{ascending:false}).limit(5)}
+    if(claimed!==user.id){claimed=user.id;var c=sb.rpc('claim_my_bookings');if(c&&c.then)return c.then(function(){loadBookings()},function(){loadBookings()})}
+    liveOn();
+    function q(cols){return sb.from('booking_requests').select(cols).order('created_at',{ascending:false}).limit(20)}
     q('reference,trip,total_eur,status,created_at,ticket_token,passengers,payment_method,review_token').then(function(r){return r&&r.error?q('reference,trip,total_eur,status,created_at,ticket_token,passengers,payment_method'):r}).then(function(r){return r&&r.error?q('reference,trip,total_eur,status,created_at'):r}).then(function(r){
       if(!r||r.error||!r.data||!r.data.length)return;BKS=r.data;
       var ST={pending_payment:T('Waiting for payment'),paid:T('Paid'),ticketed:T('Ticket issued'),cancelled:T('Cancelled')};
       box.innerHTML=r.data.map(function(b){var t=b.trip||{};return '<div class="abk"><b>'+String(b.reference).replace(/[<>&]/g,'')+'</b> · '+String((t.from||'')+' \u2192 '+(t.to||'')).replace(/[<>&]/g,'')+'<br><span>'+(t.dep||'')+' · \u20ac'+Number(b.total_eur||0).toFixed(0)+' · '+(ST[b.status]||b.status)+'</span>'+(b.status==='ticketed'&&b.ticket_token?'<br><a class="etl" target="_blank" rel="noopener" href="eticket.html?t='+encodeURIComponent(b.ticket_token)+'">'+T('View e-ticket')+'</a>':'')+(b.status==='ticketed'&&b.review_token&&t.dep&&String(t.dep).slice(0,10)<=new Date().toISOString().slice(0,10)?'<br><a class="etl" target="_blank" rel="noopener" href="review.html?t='+encodeURIComponent(b.review_token)+'">\u2605 '+T('Rate your trip')+'</a>':'')+'<br><button type="button" class="etl abpdf" data-ref="'+String(b.reference).replace(/[^A-Z0-9]/g,'')+'">'+T('Booking confirmation (PDF)')+'</button>'+(b.status==='ticketed'&&((b.trip||{}).segments||[]).length?'<br><button type="button" class="etl abpdf abics" data-ref="'+String(b.reference).replace(/[^A-Z0-9]/g,'')+'">\ud83d\udcc5 '+T('Add to calendar')+'</button>':'')+'</div>'}).join('');
     });
   }
+  // Live: status changes made by our agents (payment received, ticket issued) appear without reloading
+  function liveOn(){
+    if(live||!sb||!user)return;
+    try{if(sb.channel){live=sb.channel('mybk-'+user.id).on('postgres_changes',{event:'*',schema:'public',table:'booking_requests',filter:'user_id=eq.'+user.id},function(){clearTimeout(liveT);liveT=setTimeout(loadBookings,400)}).subscribe()}}catch(e){live=null}
+    if(!liveOn.t)liveOn.t=setInterval(function(){if(user&&document.visibilityState==='visible'&&d.open&&!$(PANELS.account).hidden)loadBookings()},60000);
+  }
+  window.__bkOff=function(){try{if(live&&sb.removeChannel)sb.removeChannel(live)}catch(e){}live=null;claimed=null};
   // Booking confirmation: a printable page the customer saves as PDF (it is not a tax invoice)
   var BKS=[];
   $('ablist').addEventListener('click',function(e){var x=e.target.closest('.abpdf');if(!x)return;var b=BKS.filter(function(k){return k.reference===x.dataset.ref})[0];if(!b)return;
@@ -2161,7 +2177,7 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
   function calFile(b){
     function go(){var c=window.BunaviaETicket&&window.BunaviaETicket.ics(Object.assign({},b,{language:(document.documentElement.lang||'en').slice(0,2)}));if(!c)return;
       var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([c],{type:'text/calendar;charset=utf-8'}));a.download='BUNAVIA-'+b.reference+'.ics';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500)}
-    if(window.BunaviaETicket)return go();var sc=document.createElement('script');sc.src='eticket-render.js?v=20261130a';sc.onload=go;document.head.appendChild(sc);
+    if(window.BunaviaETicket)return go();var sc=document.createElement('script');sc.src='eticket-render.js?v=20261203a';sc.onload=go;document.head.appendChild(sc);
   }
   function confPDF(b){
     var t=b.trip||{},E=escH,ST={pending_payment:T('Waiting for payment'),paid:T('Paid'),ticketed:T('Ticket issued'),cancelled:T('Cancelled')};
@@ -2347,7 +2363,7 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
   });
   $('alogout').addEventListener('click',function(){
     if(!sb)return;
-    sb.auth.signOut().then(function(){user=null;updateButtons();show('login');say(T('You are logged out.'),'ok')});
+    if(window.__bkOff)window.__bkOff();sb.auth.signOut().then(function(){user=null;updateButtons();show('login');say(T('You are logged out.'),'ok')});
   });
 
   // Manage booking (by WhatsApp until online booking opens)
