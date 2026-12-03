@@ -32,6 +32,14 @@ input.i,select.i,textarea.i{width:100%;border:1.5px solid #C2CEDD;border-radius:
 textarea.i{resize:vertical}
 .msg{margin:10px 0 0;font-weight:600}.msg.err{color:#B42318}.msg.ok{color:#1F7A4D}.msg:empty{display:none}
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+.sum{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+.sum h2{font-size:16px;margin:0 0 10px;display:flex;justify-content:space-between;gap:10px;align-items:baseline}.sum h2 small{font-weight:400;color:var(--muted);font-size:12.5px}
+.sumg{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}@media(max-width:1000px){.sumg{grid-template-columns:repeat(2,1fr)}}
+.sumc{border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:0}.sumc h3{font-size:13px;margin:0 0 6px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.03em}
+.sumc ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}.sumc li{font-size:13.5px;display:flex;justify-content:space-between;gap:8px}.sumc li button{border:0;background:none;padding:0;font:inherit;color:#1D6FD8;cursor:pointer;text-align:left;font-weight:700}
+.sumc .none{color:var(--muted);font-size:13px}.sumc.hot{border-color:#F5C66B;background:#FFFBF2}
+.tl{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:1px 6px;background:#FFF1D6;color:#8A5A00;white-space:nowrap}.tl.red{background:#FDE4E1;color:#B42318}
+@media(max-width:700px){.sumg{grid-template-columns:1fr}}
 .kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;text-align:left}
 .kpi b{display:block;font-size:26px}.kpi span{color:var(--muted);font-size:13px}
 .kpi.warn b{color:#B76E00}.kpi.hot b{color:#B42318}
@@ -121,6 +129,7 @@ dialog::backdrop{background:rgba(7,10,19,.55)}
     <p class="msg" id="mfamsg" role="status"></p>
   </form>
   <section id="app" hidden>
+    <div class="sum" id="sum"></div>
     <div class="kpis">
       <button class="kpi hot" type="button" data-go="bookings" data-f="pending_payment"><b id="k1">–</b><span>Rezervime që presin pagesë</span></button>
       <button class="kpi warn" type="button" data-go="bookings" data-f="paid"><b id="k2">–</b><span>Të paguara, pa biletë</span></button>
@@ -195,13 +204,17 @@ dialog::backdrop{background:rgba(7,10,19,.55)}
   var sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY):null,me=null,data={},cur='bookings';
   var ST={pending_payment:'Pret pagesën',paid:'E paguar',ticketed:'Bileta e lëshuar',cancelled:'Anuluar',new:'E re',in_progress:'Në punë',done:'E kryer',rejected:'Refuzuar',offer_sent:'Oferta u dërgua',booked:'U rezervua',closed:'Mbyllur',pending:'Në pritje',published:'Publikuar',hidden:'Fshehur'};
   function badge(s){return '<span class="st '+esc(s)+'">'+esc(ST[s]||s)+'</span>'}
+  // Time left for a "pay at our office" reservation
+  function leftTxt(b){if(!(b&&b.payment_method==='office'&&b.status==='pending_payment'&&b.pay_deadline))return '';var ms=Date.parse(b.pay_deadline)-Date.now();
+    if(ms<=0)return '<span class="tl red">Afati kaloi – anulohet</span>';var h=Math.floor(ms/36e5),m=Math.floor(ms%36e5/6e4);
+    return '<span class="tl'+(ms<6*36e5?' red':'')+'" title="Afati: '+esc(dt(b.pay_deadline))+'">⏳ '+(h?h+' orë ':'')+(h<6?m+' min':'')+'</span>'}
   var KIND={change:'Ndryshim',cancel:'Anulim',invoice:'Faturë',other:'Tjetër'};
 
   // ---------- tables ----------
   var V={
     bookings:{t:'Rezervimet',table:'booking_requests',order:'created_at',flt:[['','Të gjitha statuset'],['pending_payment','Pret pagesën'],['paid','E paguar'],['ticketed','Bileta e lëshuar'],['cancelled','Anuluar']],fk:'status',
       cols:['Referenca','Krijuar','Linja','Datat','Pasagjerë','Totali','Statusi','Kontakti'],
-      row:function(b){var t=b.trip||{},p=b.passengers||[];return ['<b class="mono">'+esc(b.reference)+'</b>',dt(b.created_at),esc((t.from||'')+' → '+(t.to||'')),esc((t.dep||'')+(t.ret?' / '+t.ret:'')),p.length+'<br><small>'+esc(p[0]?(p[0].first+' '+p[0].last):'')+'</small>',eur(b.total_eur),badge(b.status),esc(b.contact_email)+'<br><small>'+esc(b.contact_phone)+'</small>']},
+      row:function(b){var t=b.trip||{},p=b.passengers||[];return ['<b class="mono">'+esc(b.reference)+'</b>',dt(b.created_at),esc((t.from||'')+' → '+(t.to||'')),esc((t.dep||'')+(t.ret?' / '+t.ret:'')),p.length+'<br><small>'+esc(p[0]?(p[0].first+' '+p[0].last):'')+'</small>',eur(b.total_eur),badge(b.status)+(b.payment_method==='office'?'<br><small>Në zyrë</small> '+leftTxt(b):''),esc(b.contact_email)+'<br><small>'+esc(b.contact_phone)+'</small>']},
       text:function(b){return [b.reference,b.contact_email,b.contact_phone,JSON.stringify(b.passengers),b.airline_pnr].join(' ')},open:openBooking},
     customers:{t:'Klientët e regjistruar',rpc:'customer_list',flt:[['','Të gjithë'],['book','Me rezervime'],['paid','Kanë paguar'],['none','Pa rezervim'],['unconf','Email i pakonfirmuar'],['agent','Agjentët']],fk:'id',
       match:function(c,f){return f==='book'?c.bookings>0:f==='paid'?c.bookings_paid>0:f==='none'?!c.bookings:f==='unconf'?!c.email_confirmed:f==='agent'?c.is_agent:true},
@@ -268,7 +281,34 @@ dialog::backdrop{background:rgba(7,10,19,.55)}
     $('k2').textContent=b.filter(function(x){return x.status==='paid'}).length;
     $('k3').textContent=c.filter(function(x){return x.status==='new'||x.status==='in_progress'}).length;
     $('k4').textContent=g.filter(function(x){return x.status==='new'}).length;
+    summary();
   }
+  // ---------- today's summary for the agents ----------
+  function summary(){
+    var b=data.bookings||[],c=data.changes||[],fa=data._falerts||[],day=Date.now()-864e5;
+    function item(x,right){return '<li><button type="button" data-ob="'+esc(x.id)+'">'+esc(x.reference)+'</button><span>'+right+'</span></li>'}
+    function card(title,list,empty,hot){return '<div class="sumc'+(hot&&list.length?' hot':'')+'"><h3>'+esc(title)+' ('+list.length+')</h3>'+(list.length?'<ul>'+list.slice(0,8).join('')+(list.length>8?'<li class="none">+ '+(list.length-8)+' të tjera</li>':'')+'</ul>':'<p class="none">'+esc(empty)+'</p>')+'</div>'}
+    var nw=b.filter(function(x){return Date.parse(x.created_at)>day}).map(function(x){var t=x.trip||{};return item(x,esc((t.from||'')+'→'+(t.to||''))+' · '+badge(x.status))});
+    var off=b.filter(function(x){return x.payment_method==='office'&&x.status==='pending_payment'}).sort(function(a,z){return Date.parse(a.pay_deadline||0)-Date.parse(z.pay_deadline||0)}).map(function(x){return item(x,eur(x.total_eur)+' '+leftTxt(x))});
+    var paid=b.filter(function(x){return x.status==='paid'}).map(function(x){return item(x,'pa biletë')});
+    var other=b.filter(function(x){return x.status==='pending_payment'&&x.payment_method!=='office'}).map(function(x){return item(x,esc(PMN[x.payment_method]||x.payment_method||''))});
+    var ch=c.filter(function(x){return x.status==='new'||x.status==='in_progress'}).map(function(x){return '<li><button type="button" data-goch="1">'+esc(x.reference)+'</button><span>'+esc(KIND[x.kind]||x.kind)+'</span></li>'});
+    var auto=b.filter(function(x){return x.status==='cancelled'&&x.updated_by==='Automatik'&&Date.parse(x.updated_at||0)>day}).map(function(x){return item(x,'pa pagesë')});
+    var fl=fa.filter(function(x){return Date.parse(x.created_at)>day}).map(function(x){var bk=b.filter(function(y){return y.id===x.booking_id})[0];return bk?item(bk,esc(FAK[x.kind]||x.kind)):''}).filter(Boolean);
+    var d=new Date();
+    $('sum').innerHTML='<h2>Përmbledhja e ditës <small>'+esc(dt(d.toISOString()))+' · rifreskohet çdo 2 minuta</small></h2><div class="sumg">'+
+      card('Pagesë në zyrë – në pritje',off,'Asnjë rezervim në pritje.',true)+
+      card('Të paguara, pa biletë',paid,'Asnjë.',true)+
+      card('Pret pagesën (metoda të tjera)',other,'Asnjë.')+
+      card('Rezervime të reja (24 orë)',nw,'Asnjë rezervim i ri.')+
+      card('Kërkesa të hapura nga klientët',ch,'Asnjë kërkesë e hapur.',true)+
+      card('Ndryshime fluturimesh (24 orë)',fl,'Asnjë ndryshim.',true)+
+      (auto.length?card('Anuluar automatikisht (24 orë)',auto,''):'')+
+      '</div>';
+  }
+  var PMN={card:'Kartelë',apple_pay:'Apple Pay',google_pay:'Google Pay',bank_transfer:'Transfer bankar',office:'Në zyrë'},FAK={flight_delay:'Vonesë',flight_schedule:'Orar i ri',flight_cancel:'Anulim'};
+  document.addEventListener('click',function(e){var o=e.target.closest('[data-ob]');if(o){var bk=(data.bookings||[]).filter(function(x){return String(x.id)===o.dataset.ob})[0];if(bk)openBooking(bk);return}
+    if(e.target.closest('[data-goch]'))setTab('changes','open')});
   function load(){
     $('amsg').textContent='';
     return Promise.all(Object.keys(V).map(function(k){
@@ -276,7 +316,7 @@ dialog::backdrop{background:rgba(7,10,19,.55)}
       return qy.then(function(r){
         if(r.error){data[k]=[];if(!/does not exist|schema cache/.test(r.error.message||''))console.warn(k,r.error.message)}else data[k]=r.data||[];
       });
-    })).then(function(){kpis();render()});
+    }).concat([sb.from('flight_alerts').select('*').gte('created_at',new Date(Date.now()-2*864e5).toISOString()).order('created_at',{ascending:false}).limit(200).then(function(r){data._falerts=r.error?[]:(r.data||[])},function(){data._falerts=[]})])).then(function(){kpis();render()});
   }
 
   // ---------- booking details ----------
@@ -287,6 +327,7 @@ dialog::backdrop{background:rgba(7,10,19,.55)}
     var h='<div class="box"><h3>Udhëtimi</h3><div class="kv"><span>Lloji</span><b>'+esc(t.trip||'')+'</b><span>Datat</span><b>'+esc((t.dep||'')+(t.ret?' / '+t.ret:''))+'</b><span>Kompania</span><b>'+esc(t.airline||'')+'</b><span>Fluturimet</span><b class="mono">'+esc(t.flights||'')+'</b><span>Klasa</span><b>'+esc(t.cabin||'')+'</b></div>';
     if(segs.length)h+='<div style="margin-top:8px">'+segs.map(function(s){return '<div class="seg mono">'+esc(s.fn)+' · '+esc(s.a)+' '+esc((s.dep||'').slice(5))+' → '+esc(s.b)+' '+esc((s.arr||'').slice(5))+'</div>'}).join('')+'</div>';
     h+='</div><div class="box"><h3>Pasagjerët</h3><table class="pax"><tr><th>#</th><th>Mbiemri / Emri</th><th>Lloji</th><th>Gjinia</th><th>Lindja</th><th>Pasaporta</th></tr>'+(b.passengers||[]).map(function(p,i){return '<tr><td>'+(i+1)+'</td><td><b>'+esc(String(p.last||'').toUpperCase())+'</b> / '+esc(p.first||'')+'</td><td>'+esc(p.type||'')+'</td><td>'+esc(p.gender||'')+'</td><td>'+esc(p.dob||'')+'</td><td>'+esc(p.nat||'—')+'</td></tr>'}).join('')+'</table></div>';
+    if(b.payment_method==='office'&&b.status==='pending_payment'&&b.pay_deadline)h='<div class="box" style="border-color:#F5C66B;background:#FFFBF2"><h3>Pagesë në zyrë – e pakonfirmuar</h3><div class="kv"><span>Afati i pagesës</span><b>'+esc(dt(b.pay_deadline))+' '+leftTxt(b)+'</b><span>Kujtesa</span><b>'+(b.pay_reminder_at?'Dërguar '+esc(dt(b.pay_reminder_at)):'Ende jo (dërgohet në gjysmë të afatit)')+'</b></div><p style="font-size:12.5px;color:#5A6B80;margin:8px 0 0">Nëse nuk paguhet deri në afat, rezervimi anulohet automatikisht dhe klientit i shkon email.</p></div>'+h;
     h+='<div class="box"><h3>Shtesat dhe pagesa</h3><div class="kv"><span>Bagazhi</span><b>'+(ex.bag?(ex.bag.fare?'Tarifa: '+esc(ex.bag.fare)+'<br>':'')+'Çantë e vogël '+(ex.bag.small_size?esc(ex.bag.small_size)+' ':'')+(ex.bag.small_item===null?'— sipas tarifës (konfirmo)':ex.bag.small_item===false?'✕':'✓')+'<br>Bagazh dore '+('cabin_kg' in ex.bag?(ex.bag.cabin_kg?ex.bag.cabin_kg+' kg ':''):'8 kg ')+(ex.bag.cabin==='trolley'?'✓ në tarifë':ex.bag.cabin==='one'?'✓ në vend të çantës së vogël (1 copë gjithsej)':ex.bag.cabin==='airline'?'— sipas tarifës (konfirmo)':ex.bag.cabin==='added'?'✓ i shtuar ('+eur(ex.bag.cabin_per_pax_eur)+' × pasagjer = '+eur(ex.cabin_bag_total_eur||0)+')':'✕')+'<br>I regjistruar '+('kg' in ex.bag?(ex.bag.kg?ex.bag.kg+' kg ':''):'23 kg ')+(ex.bag.checked==='included'?'✓ në tarifë':ex.bag.checked==='requested'?'⚠ I KËRKUAR nga klienti – konfirmo peshën dhe çmimin me kompaninë dhe klientin':ex.bag.checked==='airline'?'— sipas tarifës (konfirmo me kompaninë)':ex.bag.checked==='added'?'✓ i shtuar ('+eur(ex.bag.per_pax_eur)+' × pasagjer = '+eur(ex.bag_total_eur||0)+')':'✕')+'<br><small>për pasagjer, në çdo fluturim</small>':esc(ex.baggage==='checked'?'1 i regjistruar për pasagjer':'Vetëm i përfshirë')+(ex.bag_total_eur?' ('+eur(ex.bag_total_eur)+')':''))+'</b><span>Ulëset</span><b>'+((ex.seats||[]).map(function(s){return esc(s.flight+' '+s.seat+' – '+(s.passenger||''))}).join('<br>')||'–')+'</b>'+
       '<span>Kërkesa</span><b>'+esc(ex.requests||'–')+'</b><span>Faturë</span><b>'+(ex.invoice?esc([ex.invoice.company,ex.invoice.vat,ex.invoice.address].filter(Boolean).join(', ')):'–')+'</b><span>Sigurim udhëtimi</span><b>'+(ex.insurance_offer?'⚠ Klienti kërkon ofertë':'–')+'</b><span>Pagesa</span><b>'+esc(({card:'Kartelë',apple_pay:'Apple Pay',google_pay:'Google Pay',bank_transfer:'Transfer bankar',office:'Në zyrë'})[b.payment_method]||b.payment_method)+' · '+eur(b.total_eur)+'</b><span>Gjuha</span><b>'+esc(b.language||'')+'</b></div></div>';
     h+='<div class="box"><h3>Kontakti</h3><div class="kv"><span>Email</span><a href="mailto:'+esc(b.contact_email)+'">'+esc(b.contact_email)+'</a><span>Telefoni</span><a href="https://wa.me/'+esc(String(b.contact_phone).replace(/\D/g,''))+'" target="_blank" rel="noopener">'+esc(b.contact_phone)+' (WhatsApp)</a><span>Krijuar</span><b>'+dt(b.created_at)+'</b>'+(b.updated_by?'<span>Ndryshuar</span><b>'+esc(b.updated_by)+' · '+dt(b.updated_at)+'</b>':'')+'</div></div>';

@@ -2903,6 +2903,9 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
     var sb=window.__sb;
     accFill();
     ctx.seatSel=[];renderSeats();bagUI();retotal();
+    // Pay at our office only when there are at least 2 days until departure (time to come and pay)
+    (function(){var pc=(window.BV_CONFIG||{}).payments||{},po=$('pmoffice'),dd=(Date.parse((ctx.p.dep||'')+'T00:00:00')-Date.parse(isoL()+'T00:00:00'))/864e5,ok=!!(pc.office&&pc.office.enabled)&&!(dd<2);
+      po.hidden=!ok;var oi=po.querySelector('input');if(!ok&&oi.checked){oi.checked=false;var c1=f.querySelector('[name=pay][value=card]');if(c1){c1.checked=true;c1.dispatchEvent(new Event('change',{bubbles:true}))}}})();
     if(!d.open)d.showModal();
     d.scrollTop=0;
   }
