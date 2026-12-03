@@ -385,7 +385,7 @@ section h2{font-weight:700}
 
 @media(max-width:640px){#rb .air{display:flex;margin:0 0 6px}#rb .route{font-size:18px}}
 
-#chk{border:0;border-radius:16px;padding:0;width:min(620px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow-y:auto;background:#fff;color:#0F1C2E}
+#chk{border:0;border-radius:16px;padding:0;width:min(620px,calc(100% - 24px));max-width:620px;max-height:calc(100dvh - 24px);overflow-y:auto;background:#fff;color:#0F1C2E}
 #chk::backdrop{background:rgba(5,8,17,.65)}
 #chkf{display:grid;gap:12px;padding:22px}
 .ck-h{display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:-22px;background:#fff;margin:-22px -22px 0;padding:18px 22px 12px;border-bottom:1px solid #E3E9F1;z-index:2}
@@ -821,6 +821,17 @@ dialog.bx .f input{font:400 16px Roboto,system-ui,sans-serif;padding:10px 12px;b
 .ck-rules ul{margin:4px 0 0;padding-left:18px}
 .ck-entry{background:#FFF8EC;border:1px solid #F1DFC0;border-radius:10px;padding:10px 12px;font-size:13px;color:#4A3B1F;margin:8px 0;line-height:1.5}.ck-entry a{color:#1D6FD8;font-weight:700}.ck-entry p{margin:4px 0 0}
 .pm.off{opacity:.55}
+#chk .chk:has(#ckinv){margin-top:12px}
+/* Payment methods: one clean list, one option per row */
+#chk .paym:has([name=pay]){grid-template-columns:1fr;gap:8px}
+#chk .paym:has([name=pay]) .pm{grid-template-columns:20px 24px 1fr auto;gap:12px;padding:11px 14px;min-height:50px}
+#chk .paym:has([name=pay]) .pmi{display:flex;align-items:center;justify-content:center}
+#chk .paym:has([name=pay]) .pmi svg{max-width:24px;height:auto}
+#chk .paym:has([name=pay]) .pmt{display:flex;align-items:baseline;gap:10px;min-width:0;flex-wrap:wrap}
+#chk .paym:has([name=pay]) .pmt b{white-space:nowrap}
+#chk .paym:has([name=pay]) .pmt small{display:inline;color:#5A6B80;font-size:13px}
+#chk .paym:has([name=pay]) .pml{grid-column:auto;justify-self:end}
+@media(max-width:480px){#chk .paym:has([name=pay]) .pmt small{display:none}#chk .paym:has([name=pay]) .pm{padding:10px 12px;gap:10px}}
 .flic{margin:8px 0 0;text-align:center;color:#B8C4D2;font-size:13px}
 
 .mreq{margin-top:14px;border-top:1px solid rgba(127,140,160,.3);padding-top:12px;display:grid;gap:10px}
@@ -1734,30 +1745,30 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
   var LHB={f:'Economy Basic',s:'40×30×15',c:0,k:0,a:23,ch0:1,L:{f:'Economy Basic',s:'40×30×15',c:8,k:23}};
   var BG={LH:LHB,LX:LHB,OS:LHB,SN:LHB,EN:LHB,
     EW:{f:'BASIC',s:'40×30×25',c:0,k:0,a:23},
-    WK:{f:'Economy Light',s:null,c:8,k:0},
-    GM:{f:'Basic',s:null,c:8,k:0},
+    WK:{f:'Economy Light',s:null,c:8,k:0,a:23},
+    GM:{f:'Basic',s:null,c:8,k:0,a:20},
     DE:{f:'Economy Zero',s:'40×30×15',c:0,k:0,a:20,L:{f:'Economy Zero',s:'40×30×15',c:null,k:null}},
-    TK:{f:'EcoFly',s:'4 kg',c:8,k:20},
-    PC:{f:'Light',s:'40×30×15, 3 kg',c:0,k:0},
-    VF:{f:'Basic',s:'40×30×15, 4 kg',c:0,k:0},
-    XQ:{f:'SunLight',s:'40×30×20, 4 kg',c:0,k:0},
-    W6:{f:'Basic',s:'40×30×20',c:0,ca:10,k:0},
+    TK:{f:'EcoFly',s:'4 kg',c:8,k:20,a:20},
+    PC:{f:'Light',s:'40×30×15, 3 kg',c:0,k:0,a:20},
+    VF:{f:'Basic',s:'40×30×15, 4 kg',c:0,k:0,a:20},
+    XQ:{f:'SunLight',s:'40×30×20, 4 kg',c:0,k:0,a:20},
+    W6:{f:'Basic',s:'40×30×20',c:0,ca:10,k:0,a:20},
     U2:{f:'Standard',s:'45×36×20',c:0,ca:15,k:0,a:23},
-    FR:{f:'Basic',s:'40×30×20',c:0,ca:10,k:0},
-    DY:{f:'LowFare',s:'30×40×20',c:0,k:0},
-    JU:{f:'Economy Light',s:null,c:8,k:0},
-    A3:{f:'Light',s:'',c:8,one:1,k:0},
-    OU:{f:'FlyEasy',s:null,c:8,k:0},
-    TB:{f:'Flight only',s:'40×30×20',c:0,ca:10,k:0},
-    OR:{f:'Flight only',s:'',c:0,k:0},
-    HV:{f:'Basic',s:'40×30×20',c:0,ca:10,k:0},TO:{f:'Basic',s:'40×30×20',c:0,ca:10,k:0},
-    VY:{f:'Basic',s:'40×30×20',c:0,ca:10,k:0},
-    QS:{f:'LITE',s:0,c:8,k:0},
-    FZ:{f:'Lite',s:0,c:7,in:1,k:0},
-    BT:{f:'Economy MINI',s:'40×30×15, 8 kg',c:0,k:0},
-    AY:{f:'Superlight',s:'40×30×15',c:0,k:0,L:{f:'',s:null,c:null,k:null}},
-    LO:{f:'Economy Saver',s:'',c:8,k:0},
-    TS:{f:'Eco Budget',s:'',c:'',k:0}};
+    FR:{f:'Basic',s:'40×30×20',c:0,ca:10,k:0,a:20},
+    DY:{f:'LowFare',s:'30×40×20',c:0,k:0,a:20},
+    JU:{f:'Economy Light',s:null,c:8,k:0,a:23},
+    A3:{f:'Light',s:'',c:8,one:1,k:0,a:23},
+    OU:{f:'FlyEasy',s:null,c:8,k:0,a:23},
+    TB:{f:'Flight only',s:'40×30×20',c:0,ca:10,k:0,a:20},
+    OR:{f:'Flight only',s:'',c:0,k:0,a:20},
+    HV:{f:'Basic',s:'40×30×20',c:0,ca:10,k:0,a:20},TO:{f:'Basic',s:'40×30×20',c:0,ca:10,k:0,a:20},
+    VY:{f:'Basic',s:'40×30×20',c:0,ca:10,k:0,a:23},
+    QS:{f:'LITE',s:0,c:8,k:0,a:20},
+    FZ:{f:'Lite',s:0,c:7,in:1,k:0,a:20},
+    BT:{f:'Economy MINI',s:'40×30×15, 8 kg',c:0,k:0,a:23},
+    AY:{f:'Superlight',s:'40×30×15',c:0,k:0,a:23,L:{f:'',s:null,c:null,k:null}},
+    LO:{f:'Economy Saver',s:'',c:8,k:0,a:23},
+    TS:{f:'Eco Budget',s:'',c:'',k:0,a:23}};
   function isLong(o){return (o.legs||[]).concat(o.ret&&o.ret.legs||[]).some(function(l){return dist(l.a,l.b)>4000})}
   function bagRule(c,lng){var b=BG[c];if(!b)return {f:'',s:null,c:null,k:null,unk:1};if(lng&&b.L){var L=b.L;b={f:L.f,s:L.s,c:L.c,k:L.k,a:b.a,ca:b.ca}}else if(lng&&b.k===0&&!(CX[c]&&CX[c].lcc))b={f:b.f,s:b.s,c:b.c,k:null,one:b.one,a:b.a,ca:b.ca};return b}
   // Same shape as before for the checkout: trolley = a cabin bag is in the fare, unk = not confirmed
@@ -1869,7 +1880,7 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
       return {fn:l.fn,a:l.a,b:l.b,ac:a1.city||l.a,an:a1.name||'',bc:b1.city||l.b,bn:b1.name||'',al:AL[l.fn.split(' ')[0]]||'',km:Math.round(dist(l.a,l.b)),dir:dir,
         day:addD(day,l.dp),dep:addD(day,l.dp)+' '+l.dep,arr:addD(day,l.ap)+' '+l.arr,dur:durTxt(l.mins)}})}
     x.segs=sg(o,'out',p.dep).concat(o.ret?sg(o.ret,'ret',p.ret):[]);
-    x.long=x.segs.some(function(z){return z.km>4000});x.bagIncl=x.cab.k>0;x.bagKg=x.cab.k>0?x.cab.k:x.cab.a;
+    x.long=x.segs.some(function(z){return z.km>4000});x.bagIncl=x.cab.k>0;x.bagKg=x.cab.k>0?x.cab.k:(x.cab.a||(CX[o.al[0]]&&CX[o.al[0]].lcc?20:23));
     if(window.__checkout)window.__checkout({p:p,x:x,airline:AL[o.al[0]],cur:sel.value,rate:RATES[sel.value],fmt:fmt});
   });
   document.getElementById('rvfbtn').addEventListener('click',function(){openSheet(true)});
