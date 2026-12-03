@@ -1,6 +1,6 @@
 // BUNAVIA service worker: lets the site be installed as an app and shows the last
 // loaded home page when there is no internet. Everything else always comes from the network.
-const CACHE = 'bunavia-v1';
+const CACHE = 'bunavia-v2';
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['/', '/icon-192.png'])).then(() => self.skipWaiting()));
 });
