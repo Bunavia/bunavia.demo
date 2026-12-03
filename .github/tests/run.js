@@ -1,0 +1,112 @@
+// BUNAVIA automatic checks. They run on GitHub before a change goes live (see ../workflows/test-and-publish.yml).
+// Local run from the repo folder:  node .github/tests/run.js
+const { chromium, devices } = require('playwright');
+const http = require('http'), fs = require('fs'), path = require('path');
+const ROOT = path.resolve(__dirname, '..', '..'), PORT = 8799, BASE = 'http://localhost:' + PORT + '/';
+const MOCK_SITE = fs.readFileSync(path.join(__dirname, 'mock-site.js'), 'utf8');
+const MOCK_ADMIN = fs.readFileSync(path.join(__dirname, 'mock-admin.js'), 'utf8');
+const TYPES = { '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.woff': 'font/woff', '.woff2': 'font/woff2', '.ico': 'image/x-icon' };
+const server = http.createServer((q, s) => {
+  let p = decodeURIComponent(q.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html';
+  const f = path.join(ROOT, p); if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { s.writeHead(404); return s.end('not found'); }
+  s.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(s);
+});
+const fails = []; let checks = 0;
+function ok(cond, what) { checks++; if (!cond) { fails.push(what); console.log('  ✗ ' + what); } }
+const ignore = (m) => /tainted|getImageData|Failed to fetch|ERR_|net::/i.test(m);
+async function ctx(b, opts, mock) {
+  const c = await b.newContext(opts);
+  await c.route('**/*', (r) => { const u = r.request().url();
+    if (u.includes('supabase-js')) return r.fulfill({ body: mock || MOCK_SITE, contentType: 'application/javascript' });
+    return u.startsWith(BASE) ? r.continue() : r.abort(); });
+  return c;
+}
+function inDays(n) { const d = new Date(Date.now() + n * 864e5); return d.toISOString().slice(0, 10); }
+
+(async () => {
+  await new Promise((r) => server.listen(PORT, r));
+  const b = await chromium.launch();
+  try {
+    // 1. Every page opens without script errors and nothing is wider than the screen
+    console.log('1. All pages, desktop and phone');
+    const pages = fs.readdirSync(ROOT).filter((f) => f.endsWith('.html') && f !== 'admin.html');
+    for (const [dn, d] of [['desktop', { viewport: { width: 1280, height: 800 } }], ['phone', { ...devices['Galaxy S8'] }]]) {
+      const c = await ctx(b, d);
+      for (const f of pages) {
+        const p = await c.newPage(); const errs = [];
+        p.on('pageerror', (e) => { if (!ignore(e.message)) errs.push(e.message); });
+        await p.goto(BASE + f + (f === 'eticket.html' ? '?demo=1' : ''), { waitUntil: 'load' });
+        await p.waitForTimeout(f === 'index.html' ? 1500 : 250);
+        ok(!errs.length, `${f} (${dn}) has no script errors ${errs.join(' | ')}`);
+        const w = await p.evaluate(() => [document.documentElement.scrollWidth, innerWidth]);
+        ok(w[0] <= w[1] + 1, `${f} (${dn}) fits the screen (${w[0]} > ${w[1]})`);
+        await p.close();
+      }
+      await c.close();
+    }
+    // 2. Search -> results -> checkout -> booking request (card and office)
+    console.log('2. Booking flow');
+    for (const pay of ['card', 'office']) {
+      const c = await ctx(b, { viewport: { width: 1280, height: 900 } });
+      const p = await c.newPage(); const errs = []; p.on('pageerror', (e) => { if (!ignore(e.message)) errs.push(e.message); });
+      await p.goto(BASE + `index.html?from=PRN&to=ZRH&dep=${inDays(20)}&ret=${inDays(27)}&trip=Return&ad=1&ch=0&inf=0&cabin=Economy&direct=0&flex=0`);
+      await p.waitForTimeout(3000);
+      const vis = await p.evaluate(() => [...document.querySelectorAll('body > section')].filter((e) => e.offsetHeight > 0).map((e) => e.id));
+      ok(vis.length === 1 && vis[0] === 'rview', 'results page shows only the results (' + vis.join(',') + ')');
+      const first = await p.$('#rvlist .fc-b'); ok(!!first, 'results are listed'); if (!first) { await c.close(); continue; }
+      await first.click(); await p.waitForTimeout(300);
+      const px = await p.$('.ckp');
+      await (await px.$('[name=first]')).fill('Arta'); await (await px.$('[name=last]')).fill('Gashi');
+      await (await px.$('[name=gender]')).selectOption('F');
+      await (await px.$('[name=dobd]')).selectOption('05'); await (await px.$('[name=dobm]')).selectOption('06'); await (await px.$('[name=doby]')).selectOption('1990');
+      await (await px.$('[name=nat]')).selectOption('XK');
+      await p.check(`[name=pay][value=${pay}]`);
+      await p.fill('#ckemail', 'test@example.com'); await p.fill('#ckphone', '+38349000000'); await p.check('#ckagree');
+      await p.click('#ckpay'); await p.waitForTimeout(800);
+      const done = await p.$eval('#ckdone', (e) => (e.hidden ? '' : e.innerText));
+      ok(/BNV[A-Z0-9]{6}/.test(done), `booking request (${pay}) is saved and shows a reference`);
+      if (pay === 'office') ok(/waiting for payment/i.test(done), 'office booking says it waits for payment');
+      ok(!errs.length, `booking flow (${pay}) has no script errors ${errs.join(' | ')}`);
+      await c.close();
+    }
+    // 3. Office payment is not offered for a flight tomorrow
+    {
+      const c = await ctx(b, { viewport: { width: 1280, height: 900 } }); const p = await c.newPage();
+      await p.goto(BASE + `index.html?from=PRN&to=ZRH&dep=${inDays(1)}&trip=One%20way&ad=1&ch=0&inf=0&cabin=Economy&direct=0&flex=0`); await p.waitForTimeout(3000);
+      const f = await p.$('#rvlist .fc-b'); if (f) { await f.click(); await p.waitForTimeout(300); ok(await p.$eval('#pmoffice', (e) => e.hidden), 'no office payment for a flight tomorrow'); }
+      await c.close();
+    }
+    // 4. Agent panel: login with 2-step code, "Paid" + PNR + ticket numbers issues the ticket
+    console.log('3. Agent panel');
+    {
+      const c = await ctx(b, { viewport: { width: 1280, height: 900 } }, MOCK_ADMIN);
+      await c.addInitScript(() => { window.__MF = [{ id: 'v1', factor_type: 'totp', status: 'verified' }]; });
+      const p = await c.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message)); p.on('dialog', (d) => d.accept());
+      await p.goto(BASE + 'admin.html'); await p.fill('#le', 'a@b.com'); await p.fill('#lp', 'pw'); await p.click('#login button[type=submit]');
+      await p.waitForTimeout(300); await p.fill('#mfac', '123456'); await p.click('#mfa button[type=submit]'); await p.waitForTimeout(700);
+      ok(await p.$eval('#app', (e) => !e.hidden), 'agent panel opens after the 2-step code');
+      ok(await p.$eval('#sum', (e) => /Përmbledhja e ditës/.test(e.textContent)), 'daily summary is shown');
+      await p.click('#tb tr.cl >> nth=0'); await p.waitForTimeout(400);
+      const n = await p.evaluate(() => (window.curB ? 0 : document.querySelectorAll('#bdl table.pax tr').length - 1));
+      await p.selectOption('#fst', 'paid'); await p.fill('#fpnr', '6XK2PL');
+      await p.fill('#ftk', Array.from({ length: Math.max(n, 1) }, (_, i) => '724-240123456' + i).join('\n'));
+      await p.click('#bdf button[type=submit]'); await p.waitForTimeout(500);
+      ok(await p.$eval('#fst', (e) => e.value) === 'ticketed', '"Paid" with PNR and ticket numbers becomes "ticket issued"');
+      ok(!errs.length, 'agent panel has no script errors ' + errs.join(' | '));
+      await c.close();
+    }
+    // 5. E-ticket on a small Android phone
+    console.log('4. E-ticket');
+    {
+      const c = await ctx(b, { ...devices['Galaxy S9+'] }); const p = await c.newPage();
+      await p.goto(BASE + 'eticket.html?demo=1'); await p.waitForTimeout(800);
+      const w = await p.evaluate(() => [document.documentElement.scrollWidth, innerWidth]);
+      ok(w[0] <= w[1] + 1, 'e-ticket fits a 320px phone');
+      ok(await p.evaluate(() => /23 kg/.test(document.body.innerText)), 'e-ticket shows the checked bag weight');
+      await c.close();
+    }
+  } catch (e) { fails.push('test crashed: ' + e.message); console.log(e); }
+  await b.close(); server.close();
+  console.log(`\n${checks - fails.length}/${checks} checks passed.`);
+  if (fails.length) { console.log('FAILED:\n- ' + fails.join('\n- ')); process.exit(1); }
+})();

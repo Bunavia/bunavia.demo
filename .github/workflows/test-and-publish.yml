@@ -1,0 +1,38 @@
+# Changes are pushed to the "dev" branch. This runs the site checks and, only if all of them pass,
+# moves the change to "main", which GitHub Pages publishes on bunavia.com.
+name: Test and publish
+on:
+  push:
+    branches: [dev]
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: publish
+  cancel-in-progress: false
+jobs:
+  test-and-publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install the test browser
+        run: |
+          npm install --no-save --no-package-lock playwright@1.48.2
+          npx playwright install --with-deps chromium
+      - name: Run the site checks
+        run: node .github/tests/run.js
+      - name: Publish (move dev to main)
+        run: |
+          git push origin HEAD:main
+      - name: Ask GitHub Pages to build
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds" || true

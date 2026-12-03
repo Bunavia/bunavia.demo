@@ -26,6 +26,21 @@
 <meta name="apple-mobile-web-app-title" content="BUNAVIA">
 <link rel="icon" type="image/png" href="assets/icon-48.png">
 <link rel="apple-touch-icon" href="assets/touch-180.png">
+<script>
+/* Error reporting: when something breaks in a visitor's browser, a short note goes to the agent panel
+   (page, step, message, browser). No form data, passwords or card details are ever sent. */
+(function(){var sent=0,seen={},q=[],sid;try{sid=sessionStorage.getItem('bv_es');if(!sid){sid=Math.random().toString(36).slice(2)+Date.now().toString(36);sessionStorage.setItem('bv_es',sid)}}catch(e){sid=''}
+  var IGN=/Script error|ResizeObserver|extension:\/\/|^Load failed$|NetworkError when attempting|^Failed to fetch$|AbortError|cancelled|instantSearchSDKJSBridge|webkit\.messageHandlers/i;
+  var K='sb_publishable_Bq1gCMyeOtKvWzfjRb6hHw_dvPe2_ZQ';
+  function flush(){while(q.length){try{fetch('https://sxhmsjnyddzdbexmrkok.supabase.co/rest/v1/rpc/log_client_error',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json',apikey:K,Authorization:'Bearer '+K},body:JSON.stringify({p:q.shift()})}).catch(function(){})}catch(e){}}}
+  window.bvReport=function(msg,step,detail){msg=String(msg||'').replace(/\s+/g,' ').trim().slice(0,500);if(!msg||sent>=5||seen[msg])return;
+    if(!step&&IGN.test(msg+' '+(detail||'')))return;seen[msg]=1;sent++;
+    var pth=location.pathname,home=pth==='/'||/index\.html$/.test(pth);
+    q.push({session:sid,page:pth,step:step||'',message:msg,detail:String(detail||'').slice(0,2000),url:pth+(home?location.search:''),ua:navigator.userAgent,lang:document.documentElement.lang||''});flush()};
+  window.addEventListener('error',function(e){if(!e.message)return;if(e.filename&&e.filename.indexOf(location.origin)!==0&&!/supabase-js/.test(e.filename))return;
+    bvReport(e.message,'',(e.filename||'').replace(location.origin,'')+':'+e.lineno+':'+e.colno+(e.error&&e.error.stack?'\n'+e.error.stack:''))});
+  window.addEventListener('unhandledrejection',function(e){var r=e.reason;bvReport(r&&r.message||String(r),'',r&&r.stack)})})();
+</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TravelAgency", "name": "BUNAVIA", "logo": "https://bunavia.com/icon-512.png", "image": "https://bunavia.com/og-image.jpg", "legalName": "BUNAVIA L.L.C.", "url": "https://bunavia.com/", "email": "info@bunavia.com", "telephone": "+38346100031", "address": {"@type": "PostalAddress", "streetAddress": "Hysni Gashi 73, Floor 3, No. 19", "addressLocality": "Prishtina", "addressCountry": "XK"}, "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "opens": "09:00", "closes": "17:00"}, {"@type": "OpeningHoursSpecification", "dayOfWeek": "Saturday", "opens": "09:00", "closes": "14:00"}], "contactPoint": {"@type": "ContactPoint", "contactType": "customer support", "telephone": "+383 46 100 031", "email": "info@bunavia.com", "availableLanguage": ["en", "de", "fr", "sq"], "hoursAvailable": {"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], "opens": "00:00", "closes": "23:59"}}, "areaServed": ["XK", "CH", "DE", "AT"], "knowsLanguage": ["en", "de", "fr", "sq"]}</script>
 <title>BUNAVIA – Your best way home and beyond</title>
 <link rel="preload" href="/fonts/roboto-var.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/fonts/roboto.css">
@@ -506,7 +521,7 @@ input.acbad{box-shadow:inset 0 -2px 0 #B42318}
 /* Results page */
 body.rmode .hero{display:none}
 body.rmode header{border-radius:0;padding-bottom:0}
-body.rmode #fares,body.rmode #how,body.rmode #agencies,body.rmode #faq,body.rmode #deals,body.rmode #contact{display:none}
+body.rmode #fares,body.rmode #how,body.rmode #agencies,body.rmode #faq,body.rmode #deals,body.rmode #contact,body.rmode #club,body.rmode #groups,body.rmode #reviews{display:none}
 #rview{background:#F4F6F9;min-height:70vh;padding:0 0 64px}
 .rv-top{background:var(--night);color:#E6E9EE;padding:12px 0 18px;border-radius:0 0 28px 28px}
 .rv-bar{display:flex;align-items:center;gap:10px}
@@ -3143,7 +3158,7 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
       payment_method:(f.querySelector('[name=pay]:checked')||{}).value||'card',total_eur:ctx.total,currency_shown:ctx.cur,language:document.documentElement.lang||'en'};
     var btn=$('ckpay'),sb=window.__sb;
     function fallback(){window.bvGo((waText(rec)),'_blank');done(rec,false)}
-    if(!sb)return fallback();
+    if(!sb){window.bvReport&&bvReport('Booking without database connection (Supabase did not load)','checkout · '+rec.payment_method,rec.reference);return fallback()}
     btn.disabled=true;msg.className='note';msg.textContent=T('Sending...');
     sb.auth.getSession().then(function(r){
       var u=r&&r.data&&r.data.session&&r.data.session.user;if(u)rec.user_id=u.id;
@@ -3157,8 +3172,8 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
     }).then(function(res){
       btn.disabled=false;msg.textContent='';
       if(res&&res.error&&/phone_other_account/.test(res.error.message||'')){msg.className='note err';msg.textContent=T('This phone number belongs to another BUNAVIA account. Please use your own number or the number of the traveller in your account.');$('ckphone').focus();return}
-      if(res&&!res.error){trvSave(pax);done(rec,true)}else fallback();
-    }).catch(function(){btn.disabled=false;msg.textContent='';fallback()});
+      if(res&&!res.error){trvSave(pax);done(rec,true)}else{window.bvReport&&bvReport('Booking request not saved: '+(res&&res.error?res.error.message:'no answer'),'checkout · '+rec.payment_method,rec.reference);fallback()}
+    }).catch(function(e){btn.disabled=false;msg.textContent='';window.bvReport&&bvReport('Booking request failed: '+(e&&e.message||e),'checkout · '+rec.payment_method,rec.reference);fallback()});
   });
 })();
 </script>

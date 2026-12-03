@@ -249,8 +249,15 @@ dialog::backdrop{background:rgba(7,10,19,.55)}
       cols:['Krijuar','Yjet','Komenti','Emri / Linja','Rezervimi','Statusi','Përgjigja e BUNAVIA'],
       row:function(r){var bk=(data.bookings||[]).filter(function(x){return x.id===r.booking_id})[0];return [dt(r.created_at),'<b style="color:#B7791F;font-size:16px;letter-spacing:1px">'+'★★★★★'.slice(0,r.rating)+'</b><span style="color:#C9D4E2;font-size:16px;letter-spacing:1px">'+'★★★★★'.slice(r.rating)+'</span><br><small>'+r.rating+'/5</small>',esc(r.comment||'–')+(r.language?'<br><small>'+esc(r.language)+'</small>':''),esc(r.display_name)+'<br><small>'+esc(r.route||'')+(r.travel_month?' · '+esc(r.travel_month):'')+'</small>',bk?'<b class="mono">'+esc(bk.reference)+'</b><br><small>'+esc(bk.contact_email)+'</small>':'',statusSel('reviews',r.id,r.status,['pending','published','hidden'])+(r.published_at?'<br><small>'+dt(r.published_at)+'</small>':''),
         '<textarea class="i" rows="3" maxlength="1000" style="min-width:220px;width:100%" data-repv="'+esc(r.id)+'" placeholder="Opsionale – shfaqet nën vlerësim">'+esc(r.reply||'')+'</textarea><br><button class="btn sm" type="button" data-rep="'+esc(r.id)+'" style="margin-top:6px">Ruaj përgjigjen</button>']},
-      text:function(r){return [r.display_name,r.comment,r.route,r.reply].join(' ')}}
+      text:function(r){return [r.display_name,r.comment,r.route,r.reply].join(' ')}},
+    errors:{t:'Gabimet në faqe',table:'client_errors',order:'at',flt:[['new','Të pashqyrtuara'],['','Të gjitha']],match:function(r,f){return f==='new'?!r.seen:true},
+      cols:['Koha','Faqja / hapi','Gabimi','Pajisja','Shqyrtuar'],
+      row:function(e){return [dt(e.at),esc(e.page||'')+(e.step?'<br><small>'+esc(e.step)+'</small>':''),'<b>'+esc(e.message)+'</b>'+(e.detail?'<details><summary style="cursor:pointer;color:#5A6B80;font-size:12px">Detaje teknike</summary><pre style="white-space:pre-wrap;font-size:11px;max-width:560px;margin:6px 0 0">'+esc(e.detail)+'</pre></details>':''),esc(devName(e.ua))+(e.lang?'<br><small>'+esc(e.lang)+'</small>':''),'<label><input type="checkbox" data-errseen="'+esc(e.id)+'"'+(e.seen?' checked':'')+'> po</label>']},
+      text:function(e){return [e.message,e.page,e.step,e.detail,e.ua].join(' ')}}
   };
+  // Short device name from the browser's user agent
+  function devName(u){u=String(u||'');var os=/iPhone|iPad/.test(u)?'iPhone/iPad':/Android/.test(u)?'Android':/Windows/.test(u)?'Windows':/Mac OS X/.test(u)?'Mac':/Linux/.test(u)?'Linux':'?';
+    var br=/SamsungBrowser/.test(u)?'Samsung Internet':/EdgA?\//.test(u)?'Edge':/OPR\//.test(u)?'Opera':/FBAN|FBAV|Instagram/.test(u)?'Facebook/Instagram app':/CriOS|Chrome\//.test(u)?'Chrome':/FxiOS|Firefox\//.test(u)?'Firefox':/Safari\//.test(u)?'Safari':'?';return br+' · '+os}
   // Same normal form as bv_phone_norm() in the database
   function phoneNorm(v){v=String(v||'').trim();if(!v)return '';var d=v.replace(/\D/g,'');if(!/^\+/.test(v)){if(d.slice(0,2)!=='00')return 'L'+d;d=d.slice(2)}
     ['383','389','355','381','382','385','386','387','41','49','43','33','39','44','32','31','46','47','45','90','30','36','40','48','420','421'].some(function(cc){if(d.indexOf(cc+'0')===0){d=cc+d.slice(cc.length+1);return true}});return d}
@@ -295,6 +302,7 @@ dialog::backdrop{background:rgba(7,10,19,.55)}
     var ch=c.filter(function(x){return x.status==='new'||x.status==='in_progress'}).map(function(x){return '<li><button type="button" data-goch="1">'+esc(x.reference)+'</button><span>'+esc(KIND[x.kind]||x.kind)+'</span></li>'});
     var auto=b.filter(function(x){return x.status==='cancelled'&&x.updated_by==='Automatik'&&Date.parse(x.updated_at||0)>day}).map(function(x){return item(x,'pa pagesë')});
     var fl=fa.filter(function(x){return Date.parse(x.created_at)>day}).map(function(x){var bk=b.filter(function(y){return y.id===x.booking_id})[0];return bk?item(bk,esc(FAK[x.kind]||x.kind)):''}).filter(Boolean);
+    var errs=(data.errors||[]).filter(function(x){return !x.seen}).map(function(x){return '<li><button type="button" data-goerr="1">'+esc(String(x.message).slice(0,48))+'</button><span>'+esc(dt(x.at).slice(0,16))+'</span></li>'});
     var d=new Date();
     $('sum').innerHTML='<h2>Përmbledhja e ditës <small>'+esc(dt(d.toISOString()))+' · rifreskohet çdo 2 minuta</small></h2><div class="sumg">'+
       card('Pagesë në zyrë – në pritje',off,'Asnjë rezervim në pritje.',true)+
@@ -303,12 +311,13 @@ dialog::backdrop{background:rgba(7,10,19,.55)}
       card('Rezervime të reja (24 orë)',nw,'Asnjë rezervim i ri.')+
       card('Kërkesa të hapura nga klientët',ch,'Asnjë kërkesë e hapur.',true)+
       card('Ndryshime fluturimesh (24 orë)',fl,'Asnjë ndryshim.',true)+
+      card('Gabime në faqe (pa shqyrtuar)',errs,'Asnjë gabim.',true)+
       (auto.length?card('Anuluar automatikisht (24 orë)',auto,''):'')+
       '</div>';
   }
   var PMN={card:'Kartelë',apple_pay:'Apple Pay',google_pay:'Google Pay',bank_transfer:'Transfer bankar',office:'Në zyrë'},FAK={flight_delay:'Vonesë',flight_schedule:'Orar i ri',flight_cancel:'Anulim'};
   document.addEventListener('click',function(e){var o=e.target.closest('[data-ob]');if(o){var bk=(data.bookings||[]).filter(function(x){return String(x.id)===o.dataset.ob})[0];if(bk)openBooking(bk);return}
-    if(e.target.closest('[data-goch]'))setTab('changes','open')});
+    if(e.target.closest('[data-goch]'))setTab('changes','open');if(e.target.closest('[data-goerr]'))setTab('errors','new')});
   function load(){
     $('amsg').textContent='';
     return Promise.all(Object.keys(V).map(function(k){
@@ -640,6 +649,8 @@ dialog::backdrop{background:rgba(7,10,19,.55)}
     b.disabled=true;sb.from('reviews').update({reply:v.trim()||null}).eq('id',id).select('*').then(function(r){b.disabled=false;if(r.error||!r.data||!r.data.length){$('amsg').className='msg err';$('amsg').textContent='Përgjigja nuk u ruajt.';return}
       data.reviews.forEach(function(x,i){if(String(x.id)===String(id))data.reviews[i]=r.data[0]});$('amsg').className='msg ok';$('amsg').textContent='Përgjigja u ruajt.'+(r.data[0].status==='published'?' Shfaqet në faqe.':' Shfaqet kur vlerësimi publikohet.')})});
   $('rl').addEventListener('click',load);
+  document.addEventListener('change',function(e){var c=e.target.closest('[data-errseen]');if(!c)return;var id=+c.dataset.errseen,on=c.checked;
+    sb.from('client_errors').update({seen:on}).eq('id',id).then(function(r){if(r.error){c.checked=!on;alert('Nuk u ruajt: '+r.error.message);return}(data.errors||[]).forEach(function(x){if(x.id===id)x.seen=on});kpis()})});
   $('csv').addEventListener('click',function(){
     var rows=filtered();if(!rows.length)return;var keys=Object.keys(rows[0]).filter(function(k){return k!=='ticket_token'});
     var c=function(v){v=v==null?'':typeof v==='object'?JSON.stringify(v):String(v);if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
