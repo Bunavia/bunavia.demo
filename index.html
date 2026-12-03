@@ -516,6 +516,9 @@ body.rmode #fares,body.rmode #how,body.rmode #agencies,body.rmode #faq,body.rmod
 .rv-sum span{display:block;font-size:13px;color:#B8C4D2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rv-edit{flex:0 0 auto;color:#E6E9EE!important;border-color:rgba(230,233,238,.4)!important;padding:11px 16px}
 #rvform .tabs{margin-top:14px}
+@media(max-width:560px){.tabs{overflow:visible;gap:4px}.tab{flex:1 1 0!important;min-width:0;padding:9px 6px!important;font-size:14px!important;text-align:center;white-space:normal!important;line-height:1.2}.tab small{display:block;width:max-content;margin:4px auto 0!important;font-size:10px}}
+@media(max-width:400px){.tab{font-size:13px!important;padding:9px 4px!important;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis}}
+@media(max-width:340px){.tab{white-space:normal!important;overflow:visible}}
 #rvform .search{margin-bottom:4px}
 .rv-dwrap{margin:18px 0 6px}
 .rv-dl{font-size:13px;color:var(--muted);margin:0 0 6px;font-weight:600}
@@ -1096,7 +1099,7 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
         <img class="lp" src="assets/logo-p.png" alt="">
       </div>
     </div>
-    <div class="tabs" role="tablist"><button type="button" class="tab on" role="tab" aria-selected="true">Flights</button><button type="button" class="tab" role="tab" disabled>Hotels<small>Soon</small></button></div>
+    <div class="tabs" role="tablist"><button type="button" class="tab on" role="tab" aria-selected="true">Flights</button><button type="button" class="tab" role="tab" disabled>Hotels<small>Soon</small></button><button type="button" class="tab" role="tab" disabled>Car rental<small>Soon</small></button></div>
     <form class="search" id="q" aria-label="Request flight fares" novalidate>
       <div class="top">
         <div class="trip">
