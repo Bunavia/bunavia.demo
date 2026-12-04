@@ -21,7 +21,7 @@ async function ctx(b, opts, mock) {
     return u.startsWith(BASE) ? r.continue() : r.abort(); });
   return c;
 }
-function inDays(n) { const d = new Date(Date.now() + n * 864e5); return d.toISOString().slice(0, 10); }
+function inDays(n) { const d = new Date(); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); } // same local clock as the browser
 
 (async () => {
   await new Promise((r) => server.listen(PORT, r));
@@ -103,6 +103,21 @@ function inDays(n) { const d = new Date(Date.now() + n * 864e5); return d.toISOS
       const w = await p.evaluate(() => [document.documentElement.scrollWidth, innerWidth]);
       ok(w[0] <= w[1] + 1, 'e-ticket fits a 320px phone');
       ok(await p.evaluate(() => /23 kg/.test(document.body.innerText)), 'e-ticket shows the checked bag weight');
+      // Print / PDF: inside Facebook/WhatsApp-style app browsers a help window opens instead of a dead button
+      {
+        const c2 = await ctx(b, { ...devices['Galaxy S8'], userAgent: 'Mozilla/5.0 (Linux; Android 13; SM-A536B; wv) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/119.0 Mobile Safari/537.36 [FB_IAB/FB4A;FBAV/440.0]' });
+        await c2.addInitScript(() => { window.__printed = 0; window.print = () => { window.__printed++; }; });
+        const q = await c2.newPage(); await q.goto(BASE + 'eticket.html?demo=1'); await q.waitForTimeout(300); await q.click('#print'); await q.waitForTimeout(300);
+        ok(await q.evaluate(() => document.getElementById('ph').open && !window.__printed), 'Print / PDF in an app browser shows how to open it in Chrome');
+        await c2.close();
+        const c3 = await ctx(b, { viewport: { width: 1280, height: 800 } });
+        await c3.addInitScript(() => { window.__printed = 0; window.print = () => { window.__printed++; }; });
+        const q3 = await c3.newPage(); await q3.goto(BASE + 'eticket.html?demo=1'); await q3.waitForTimeout(300); await q3.click('#print'); await q3.waitForTimeout(200);
+        ok(await q3.evaluate(() => window.__printed === 1), 'Print / PDF on a computer opens the print window');
+        const pdf = await q3.pdf({ format: 'A4', printBackground: true, preferCSSPageSize: true });
+        ok((pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length === 1, 'e-ticket prints on one A4 page');
+        await c3.close();
+      }
       // The email version must also fit a 360px phone in mail apps that ignore styles
       for (const l of ['sq', 'en', 'de', 'fr']) {
         const q = await b.newPage({ viewport: { width: 360, height: 800 } });
