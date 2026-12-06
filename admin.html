@@ -390,7 +390,8 @@ dialog::backdrop{background:rgba(7,10,19,.55)}
       if(tk.length!==(curB.passengers||[]).length){m.className='msg err';m.textContent='Duhet një numër bilete për çdo pasagjer ('+(curB.passengers||[]).length+'). Tani janë '+tk.length+'.';$('ftk').focus();return}
       if(curB.status!=='ticketed'&&!confirm('Rezervimi shënohet i paguar dhe klientit i dërgohet menjëherë e-ticket-i me email ('+curB.contact_email+'). Vazhdo?'))return;
     }
-    var okT=st==='ticketed'&&curB.status!=='ticketed'?'U ruajt. E-ticket-i u dërgua te '+curB.contact_email+'.':st==='paid'?'U ruajt si e paguar. Shtoni PNR-në dhe numrat e biletave, dhe pas ruajtjes e-ticket-i dërgohet automatikisht.':'';
+    if(st==='cancelled'&&curB.status!=='cancelled'&&!confirm('Rezervimi '+curB.reference+' anulohet dhe klientit i dërgohet menjëherë email që rezervimi'+(curB.status==='ticketed'?' dhe bileta':'')+' u anulua ('+curB.contact_email+'). Vazhdo?'))return;
+    var okT=st==='ticketed'&&curB.status!=='ticketed'?'U ruajt. E-ticket-i u dërgua te '+curB.contact_email+'.':st==='paid'?'U ruajt si e paguar. Shtoni PNR-në dhe numrat e biletave, dhe pas ruajtjes e-ticket-i dërgohet automatikisht.':st==='cancelled'&&curB.status!=='cancelled'?'U anulua. Klientit iu dërgua email për anulimin.':'';
     save({status:st,airline_pnr:pnr||null,ticket_numbers:tk.length?tk.join(', '):null,agent_note:$('fnote').value.trim()||null},okT||undefined);
   });
   document.querySelectorAll('dialog').forEach(function(d){d.addEventListener('click',function(e){if(e.target===d||e.target.closest('[data-x]'))d.close()})});

@@ -92,6 +92,11 @@ function inDays(n) { const d = new Date(); d.setDate(d.getDate() + n); return d.
       await p.fill('#ftk', Array.from({ length: Math.max(n, 1) }, (_, i) => '724-240123456' + i).join('\n'));
       await p.click('#bdf button[type=submit]'); await p.waitForTimeout(500);
       ok(await p.$eval('#fst', (e) => e.value) === 'ticketed', '"Paid" with PNR and ticket numbers becomes "ticket issued"');
+      // Cancelling asks for confirmation first (the customer gets an email)
+      let asked = '';
+      p.removeAllListeners('dialog'); p.on('dialog', (d) => { asked = d.message(); d.dismiss(); });
+      await p.selectOption('#fst', 'cancelled'); await p.click('#bdf button[type=submit]'); await p.waitForTimeout(300);
+      ok(/anulohet/.test(asked), 'cancelling a booking asks for confirmation before the customer is emailed');
       ok(!errs.length, 'agent panel has no script errors ' + errs.join(' | '));
       await c.close();
     }
