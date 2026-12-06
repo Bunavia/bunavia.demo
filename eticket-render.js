@@ -4,7 +4,7 @@
 var BunaviaETicket = (function () {
   var L = {
     en: {
-      dob: 'Date of birth', bagOrShort: 'or', bagInfShort: 'By airline rules', ticket: 'E-TICKET', price: 'Price', support: 'BUNAVIA Customer Service 24/7', dear: 'Dear', intro2: 'Thank you for flying with BUNAVIA. All times are local times.', dirOut: 'Outbound flight', dirRet: 'Return flight', colPax: 'Passengers', colBag: 'Baggage', onlineCi: 'Online check-in',
+      dob: 'Date of birth', bagOrShort: 'or', bagInfShort: 'By airline rules', ticket: 'TICKET', price: 'Price', support: 'BUNAVIA Customer Service 24/7', dear: 'Dear', intro2: 'Thank you for flying with BUNAVIA. All times are local times.', dirOut: 'Outbound flight', dirRet: 'Return flight', colPax: 'Passengers', colBag: 'Baggage', onlineCi: 'Online check-in',
       title: 'E-ticket', test: 'TEST – this is not a valid ticket',
       confirmed: 'Booking confirmed – your ticket is issued', ref: 'BUNAVIA reference', pnr: 'Airline booking code', issued: 'Issued on',
       change: 'Connection in', layover: 'waiting time',
@@ -19,7 +19,7 @@ var BunaviaETicket = (function () {
       subject: 'Your e-ticket', days: ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], months: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
     },
     de: {
-      dob: 'Geburtsdatum', bagOrShort: 'oder', bagInfShort: 'Laut Airline', ticket: 'E-TICKET', price: 'Preis', support: 'BUNAVIA-Kundenservice 24/7', dear: 'Guten Tag', intro2: 'Vielen Dank, dass Sie mit BUNAVIA fliegen. Alle Zeiten sind Ortszeiten.', dirOut: 'Hinflug', dirRet: 'Rückflug', colPax: 'Passagiere', colBag: 'Gepäck', onlineCi: 'Online-Check-in',
+      dob: 'Geburtsdatum', bagOrShort: 'oder', bagInfShort: 'Laut Airline', ticket: 'TICKET', price: 'Preis', support: 'BUNAVIA-Kundenservice 24/7', dear: 'Guten Tag', intro2: 'Vielen Dank, dass Sie mit BUNAVIA fliegen. Alle Zeiten sind Ortszeiten.', dirOut: 'Hinflug', dirRet: 'Rückflug', colPax: 'Passagiere', colBag: 'Gepäck', onlineCi: 'Online-Check-in',
       title: 'E-Ticket', test: 'TEST – dies ist kein gültiges Ticket',
       confirmed: 'Buchung bestätigt – Ihr Ticket ist ausgestellt', ref: 'BUNAVIA-Buchungsnummer', pnr: 'Buchungscode der Airline', issued: 'Ausgestellt am',
       change: 'Umsteigen in', layover: 'Wartezeit',
@@ -34,7 +34,7 @@ var BunaviaETicket = (function () {
       subject: 'Ihr E-Ticket', days: ['So','Mo','Di','Mi','Do','Fr','Sa'], months: ['Jan.','Feb.','März','Apr.','Mai','Juni','Juli','Aug.','Sep.','Okt.','Nov.','Dez.']
     },
     fr: {
-      dob: 'Date de naissance', bagOrShort: 'ou', bagInfShort: 'Selon la compagnie', ticket: 'BILLET ÉLECTRONIQUE', price: 'Prix', support: 'Service client BUNAVIA 24 h/24, 7 j/7', dear: 'Bonjour', intro2: 'Merci de voyager avec BUNAVIA. Toutes les heures sont des heures locales.', dirOut: 'Vol aller', dirRet: 'Vol retour', colPax: 'Passagers', colBag: 'Bagages', onlineCi: 'Enregistrement en ligne',
+      dob: 'Date de naissance', bagOrShort: 'ou', bagInfShort: 'Selon la compagnie', ticket: 'BILLET', price: 'Prix', support: 'Service client BUNAVIA 24 h/24, 7 j/7', dear: 'Bonjour', intro2: 'Merci de voyager avec BUNAVIA. Toutes les heures sont des heures locales.', dirOut: 'Vol aller', dirRet: 'Vol retour', colPax: 'Passagers', colBag: 'Bagages', onlineCi: 'Enregistrement en ligne',
       title: 'Billet électronique', test: 'TEST – ce billet n’est pas valable',
       confirmed: 'Réservation confirmée – votre billet est émis', ref: 'Référence BUNAVIA', pnr: 'Code de réservation de la compagnie', issued: 'Émis le',
       change: 'Correspondance à', layover: 'attente',
@@ -49,7 +49,7 @@ var BunaviaETicket = (function () {
       subject: 'Votre billet électronique', days: ['dim.','lun.','mar.','mer.','jeu.','ven.','sam.'], months: ['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.']
     },
     sq: {
-      dob: 'Datëlindja', bagOrShort: 'ose', bagInfShort: 'Sipas kompanisë', ticket: 'BILETË ELEKTRONIKE', price: 'Çmimi', support: 'Shërbimi i klientit BUNAVIA 24/7', dear: 'I/E nderuar', intro2: 'Faleminderit që fluturoni me BUNAVIA. Të gjitha oraret janë sipas kohës lokale.', dirOut: 'Fluturimi i vajtjes', dirRet: 'Fluturimi i kthimit', colPax: 'Pasagjerët', colBag: 'Bagazhi', onlineCi: 'Check-in online',
+      dob: 'Datëlindja', bagOrShort: 'ose', bagInfShort: 'Sipas kompanisë', ticket: 'BILETA', price: 'Çmimi', support: 'Shërbimi i klientit BUNAVIA 24/7', dear: 'I/E nderuar', intro2: 'Faleminderit që fluturoni me BUNAVIA. Të gjitha oraret janë sipas kohës lokale.', dirOut: 'Fluturimi i vajtjes', dirRet: 'Fluturimi i kthimit', colPax: 'Pasagjerët', colBag: 'Bagazhi', onlineCi: 'Check-in online',
       title: 'Biletë elektronike', test: 'TEST – kjo nuk është biletë e vlefshme',
       confirmed: 'Rezervimi u konfirmua – bileta juaj është lëshuar', ref: 'Referenca BUNAVIA', pnr: 'Kodi i rezervimit i kompanisë ajrore', issued: 'Lëshuar më',
       change: 'Ndalesë në', layover: 'pritje',
