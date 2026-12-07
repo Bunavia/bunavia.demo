@@ -49,6 +49,11 @@ button[disabled]{opacity:.6;cursor:default}
 .state p{color:#4C5E73}
 .state a{display:inline-block;margin-top:8px;color:#1D6FD8;font-weight:700;text-decoration:none}
 :focus-visible{outline:3px solid #8FB4DE;outline-offset:2px}
+.ext{margin:18px 0 0;padding:16px;border:1px solid #DCE8F6;background:#F4F8FD;border-radius:12px;text-align:center}
+.ext p{margin:0 0 10px;color:#33475C;font-size:15px}
+.ext .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.ext a{display:inline-flex;align-items:center;gap:7px;margin:0;background:#fff;border:1px solid #C9D4E2;border-radius:999px;padding:9px 16px;color:#0F1C2E;font-weight:700;text-decoration:none;min-height:44px}
+.ext a:hover{text-decoration:underline}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -58,7 +63,9 @@ button[disabled]{opacity:.6;cursor:default}
   <select id="lang" aria-label="Language"><option value="en">English</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="sq">Shqip</option></select>
 </div>
 <main class="box" id="main">
-  <div id="st" class="state"><div class="ic">…</div><h1 id="sth"></h1><p id="stp"></p><a id="sta" href="/"></a></div>
+  <div id="st" class="state"><div class="ic">…</div><h1 id="sth"></h1><p id="stp"></p>
+    <div class="ext" id="ext" hidden><p id="extp"></p><div class="row"><a id="xtp" href="#" target="_blank" rel="noopener" hidden><svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18"><path fill="#00B67A" d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></svg><span id="xtpt"></span></a><a id="xgo" href="#" target="_blank" rel="noopener" hidden><svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18"><path fill="#4285F4" d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3z"/><path fill="#34A853" d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22z"/><path fill="#FBBC05" d="M6.4 14c-.2-.6-.3-1.3-.3-2s.1-1.4.3-2V7.4H3.1a10 10 0 0 0 0 9.2z"/><path fill="#EA4335" d="M12 6c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 0 0 3.1 7.4L6.4 10C7.2 7.7 9.4 6 12 6z"/></svg><span id="xgot"></span></a></div></div>
+    <a id="sta" href="/"></a></div>
   <form id="f" novalidate hidden>
     <h1 id="t_h"></h1>
     <p class="sub" id="t_sub"></p>
@@ -94,7 +101,8 @@ button[disabled]{opacity:.6;cursor:default}
         notH:'This booking cannot be reviewed yet',notP:'Reviews open once the ticket is issued and the trip has started.',
         badH:'This review link is not valid',badP:'Please use the link from our email or from "My account". Questions? info@bunavia.com · +383 46 100 031',
         offH:'The review service is not available right now',offP:'Please try again later or write to info@bunavia.com.',
-        loading:'Loading…',home:'Back to bunavia.com'},
+        loading:'Loading…',home:'Back to bunavia.com',
+        ext:'Would you also share your experience on Trustpilot or Google? It helps other travellers find us.',xtp:'Review on Trustpilot',xgo:'Review on Google'},
     de:{h:'Wie war Ihre Reise?',sub:'Ihre Meinung hilft anderen Reisenden und hilft uns, noch besser zu werden.',ref:'Buchung',rate:'Ihre Bewertung',cm:'Ihr Kommentar (optional)',cmp:'Was war gut? Was können wir besser machen?',nm:'Angezeigter Name zu Ihrer Bewertung',nmh:'Sie können ihn ändern, zum Beispiel nur in Ihren Vornamen.',
         ok:'Ich bin einverstanden, dass meine Bewertung, mein Kommentar und der Name oben auf bunavia.com veröffentlicht werden. <a href="legal.html#privacy" target="_blank" rel="noopener">Datenschutzerklärung</a>',go:'Bewertung senden',
         r:['','Sehr schlecht','Schlecht','In Ordnung','Gut','Ausgezeichnet'],star:'{n} von 5 Sternen',
@@ -105,7 +113,8 @@ button[disabled]{opacity:.6;cursor:default}
         notH:'Diese Buchung kann noch nicht bewertet werden',notP:'Bewertungen sind möglich, sobald das Ticket ausgestellt ist und die Reise begonnen hat.',
         badH:'Dieser Bewertungslink ist ungültig',badP:'Bitte nutzen Sie den Link aus unserer E-Mail oder aus „Mein Konto“. Fragen? info@bunavia.com · +383 46 100 031',
         offH:'Die Bewertungsfunktion ist gerade nicht verfügbar',offP:'Bitte versuchen Sie es später erneut oder schreiben Sie an info@bunavia.com.',
-        loading:'Wird geladen…',home:'Zurück zu bunavia.com'},
+        loading:'Wird geladen…',home:'Zurück zu bunavia.com',
+        ext:'Möchten Sie Ihre Erfahrung auch auf Trustpilot oder Google teilen? So finden uns andere Reisende leichter.',xtp:'Auf Trustpilot bewerten',xgo:'Auf Google bewerten'},
     fr:{h:'Comment s’est passé votre voyage ?',sub:'Votre avis aide les autres voyageurs et nous aide à nous améliorer.',ref:'Réservation',rate:'Votre note',cm:'Votre commentaire (facultatif)',cmp:'Qu’est-ce qui s’est bien passé ? Que pouvons-nous améliorer ?',nm:'Nom affiché avec votre avis',nmh:'Vous pouvez le modifier, par exemple ne garder que votre prénom.',
         ok:'J’accepte que ma note, mon commentaire et le nom ci-dessus soient publiés sur bunavia.com. <a href="legal.html#privacy" target="_blank" rel="noopener">Politique de confidentialité</a>',go:'Envoyer l’avis',
         r:['','Très mauvais','Mauvais','Correct','Bien','Excellent'],star:'{n} sur 5 étoiles',
@@ -116,7 +125,8 @@ button[disabled]{opacity:.6;cursor:default}
         notH:'Cette réservation ne peut pas encore être évaluée',notP:'Les avis sont possibles une fois le billet émis et le voyage commencé.',
         badH:'Ce lien d’avis n’est pas valable',badP:'Utilisez le lien de notre e-mail ou de « Mon compte ». Questions ? info@bunavia.com · +383 46 100 031',
         offH:'Le service d’avis n’est pas disponible pour le moment',offP:'Réessayez plus tard ou écrivez à info@bunavia.com.',
-        loading:'Chargement…',home:'Retour à bunavia.com'},
+        loading:'Chargement…',home:'Retour à bunavia.com',
+        ext:'Souhaitez-vous aussi partager votre expérience sur Trustpilot ou Google ? Cela aide d’autres voyageurs à nous trouver.',xtp:'Donner un avis sur Trustpilot',xgo:'Donner un avis sur Google'},
     sq:{h:'Si ishte udhëtimi juaj?',sub:'Mendimi juaj i ndihmon udhëtarët e tjerë dhe na ndihmon të bëhemi më të mirë.',ref:'Rezervimi',rate:'Vlerësimi juaj',cm:'Komenti juaj (sipas dëshirës)',cmp:'Çfarë shkoi mirë? Çfarë mund të bëjmë më mirë?',nm:'Emri që shfaqet me vlerësimin',nmh:'Mund ta ndryshoni, për shembull, vetëm me emrin tuaj.',
         ok:'Pajtohem që vlerësimi, komenti dhe emri im më lart të publikohen në bunavia.com. <a href="legal.html#privacy" target="_blank" rel="noopener">Politika e privatësisë</a>',go:'Dërgo vlerësimin',
         r:['','Shumë dobët','Dobët','Mirë','Shumë mirë','Shkëlqyeshëm'],star:'{n} nga 5 yje',
@@ -127,10 +137,11 @@ button[disabled]{opacity:.6;cursor:default}
         notH:'Ky rezervim nuk mund të vlerësohet ende',notP:'Vlerësimi hapet kur bileta të jetë lëshuar dhe udhëtimi të ketë filluar.',
         badH:'Ky link vlerësimi nuk është i vlefshëm',badP:'Përdorni linkun nga emaili ynë ose nga „Llogaria ime“. Pyetje? info@bunavia.com · +383 46 100 031',
         offH:'Shërbimi i vlerësimeve nuk është i disponueshëm tani',offP:'Provoni më vonë ose shkruani në info@bunavia.com.',
-        loading:'Duke u ngarkuar…',home:'Kthehu te bunavia.com'}
+        loading:'Duke u ngarkuar…',home:'Kthehu te bunavia.com',
+        ext:'A do ta ndanit përvojën tuaj edhe në Trustpilot ose Google? U ndihmon udhëtarëve të tjerë të na gjejnë.',xtp:'Vlerësoni në Trustpilot',xgo:'Vlerësoni në Google'}
   };
   function $(i){return document.getElementById(i)}
-  var lang='en',info=null,state='loading',chosen=false,tok=new URLSearchParams(location.search).get('t')||'';
+  var xl={tp:'',go:''},lang='en',info=null,state='loading',chosen=false,tok=new URLSearchParams(location.search).get('t')||'';
   try{var s=localStorage.getItem('bv_lang');if(UI[s]){lang=s;chosen=true}else{var n=(navigator.language||'').slice(0,2);if(UI[n])lang=n}}catch(e){}
   function u(k){return (UI[lang]||UI.en)[k]}
   var STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></svg>';
@@ -147,6 +158,8 @@ button[disabled]{opacity:.6;cursor:default}
     if(info){$('route').textContent=info.route||'';$('refd').textContent=u('ref')+' '+info.reference+(info.dep?' · '+String(info.dep).split('-').reverse().join('.'):'')}
     var S={loading:['loading',''],done:['twiceH','twiceP'],too_early:['earlyH','earlyP'],not_ticketed:['notH','notP'],not_found:['badH','badP'],off:['offH','offP'],sent:['doneH','doneP']}[state];
     $('f').hidden=state!=='ok';$('st').hidden=state==='ok';
+    var showX=state==='sent'&&(xl.tp||xl.go);$('ext').hidden=!showX;$('xtp').hidden=!xl.tp;$('xgo').hidden=!xl.go;
+    if(xl.tp)$('xtp').href=xl.tp;if(xl.go)$('xgo').href=xl.go;$('extp').textContent=u('ext');$('xtpt').textContent=u('xtp');$('xgot').textContent=u('xgo');
     if(S){$('sth').textContent=u(S[0]);$('stp').textContent=S[1]?u(S[1]):'';$('sta').textContent=state==='loading'?'':u('home');
       $('st').className='state'+(state==='sent'||state==='done'?' ok':'');$('st').querySelector('.ic').textContent=state==='loading'?'…':(state==='sent'||state==='done'?'✓':'!')}
   }
@@ -158,6 +171,14 @@ button[disabled]{opacity:.6;cursor:default}
   var sb=null;try{if(window.supabase)sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false}})}catch(e){}
   if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(tok))return set('not_found');
   if(!sb)return set('off');
+  // Trustpilot / Google links from the panel settings. Offered to everyone who sends a review, whatever the rating.
+  try{sb.from('site_settings').select('value').eq('key','review_links').maybeSingle().then(function(r){
+    var v=r&&!r.error&&r.data?r.data.value||{}:{};
+    var tp=String(v.trustpilot||''),go=String(v.google||'');
+    if(/^https:\/\/([a-z]{2}\.|www\.)?trustpilot\.com\/review\/[a-z0-9.-]+\/?$/.test(tp))xl.tp=tp.replace('/review/','/evaluate/').replace(/\/$/,'');
+    if(/^https:\/\/(search\.google\.com|g\.page|maps\.app\.goo\.gl)\//.test(go))xl.go=go;
+    paint();
+  },function(){})}catch(e){}
   sb.rpc('review_info',{p_token:tok}).then(function(r){
     if(r.error||!r.data)return set('off');
     info=r.data;

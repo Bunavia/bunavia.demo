@@ -97,7 +97,24 @@ function inDays(n) { const d = new Date(); d.setDate(d.getDate() + n); return d.
       p.removeAllListeners('dialog'); p.on('dialog', (d) => { asked = d.message(); d.dismiss(); });
       await p.selectOption('#fst', 'cancelled'); await p.click('#bdf button[type=submit]'); await p.waitForTimeout(300);
       ok(/anulohet/.test(asked), 'cancelling a booking asks for confirmation before the customer is emailed');
+      // Trustpilot / Google links: a wrong link is refused, a right one is saved
+      await p.evaluate(() => { document.querySelectorAll('dialog[open]').forEach((d) => d.close()); document.getElementById('setrev').open = true; });
+      await p.fill('#srtp', 'https://example.com/review/bunavia.com'); await p.click('#srf button[type=submit]'); await p.waitForTimeout(200);
+      ok(await p.$eval('#srmsg', (e) => e.classList.contains('err')), 'review settings refuse a link that is not Trustpilot');
+      await p.fill('#srtp', 'https://www.trustpilot.com/review/bunavia.com/'); await p.fill('#srgo', 'https://g.page/r/ABC123/review'); await p.click('#srf button[type=submit]'); await p.waitForTimeout(300);
+      ok(await p.evaluate(() => (window.__ups || []).some((u) => u[0] === 'site_settings' && u[1].value.trustpilot === 'https://www.trustpilot.com/review/bunavia.com' && u[1].value.google)), 'review settings save the Trustpilot and Google links');
       ok(!errs.length, 'agent panel has no script errors ' + errs.join(' | '));
+      await c.close();
+    }
+    // Trustpilot / Google: hidden until the links are set in the panel, then shown in the footer
+    console.log('3b. Review links');
+    for (const on of [false, true]) {
+      const c = await ctx(b, { viewport: { width: 1280, height: 900 } });
+      if (on) await c.addInitScript(() => { window.__rl = { trustpilot: 'https://www.trustpilot.com/review/bunavia.com', google: 'https://g.page/r/ABC123/review' }; });
+      const p = await c.newPage(); await p.goto(BASE + 'index.html'); await p.waitForTimeout(1500);
+      const st = await p.evaluate(() => [document.getElementById('frev').hidden, document.getElementById('frtp').getAttribute('href'), document.getElementById('frg').hidden]);
+      if (on) ok(!st[0] && st[1] === 'https://www.trustpilot.com/review/bunavia.com' && !st[2], 'footer shows the Trustpilot and Google links once they are set');
+      else ok(st[0], 'footer shows no review links before they are set');
       await c.close();
     }
     // 5. E-ticket on a small Android phone
