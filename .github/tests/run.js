@@ -66,7 +66,40 @@ function inDays(n) { const d = new Date(); d.setDate(d.getDate() + n); return d.
       const done = await p.$eval('#ckdone', (e) => (e.hidden ? '' : e.innerText));
       ok(/BNV[A-Z0-9]{6}/.test(done), `booking request (${pay}) is saved and shows a reference`);
       if (pay === 'office') ok(/waiting for payment/i.test(done), 'office booking says it waits for payment');
+      ok(await p.evaluate(() => localStorage.getItem('bv_ckdraft') === null), `booking draft is deleted after the booking is sent (${pay})`);
       ok(!errs.length, `booking flow (${pay}) has no script errors ${errs.join(' | ')}`);
+      await c.close();
+    }
+    // 2b. Draft: what the customer typed is kept on the device and comes back with "Continue your booking"
+    console.log('2b. Booking draft and autofill');
+    {
+      const c = await ctx(b, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+      const p = await c.newPage(); const errs = []; p.on('pageerror', (e) => { if (!ignore(e.message)) errs.push(e.message); });
+      await p.goto(BASE + `index.html?from=PRN&to=ZRH&dep=${inDays(20)}&ret=${inDays(27)}&trip=Return&ad=2&ch=0&inf=0&cabin=Economy&direct=0&flex=0`);
+      await p.waitForTimeout(3000);
+      const fb = await p.$('#rvlist .fc-b'); ok(!!fb, 'draft test: results are listed');
+      if (fb) {
+        await fb.click(); await p.waitForTimeout(300);
+        const ac = await p.$$eval('.ckp', (l) => l.map((fs) => [fs.querySelector('[name=first]').autocomplete, fs.querySelector('[name=last]').autocomplete, fs.querySelector('[name=doby]').autocomplete, fs.querySelector('[name=first]').spellcheck]));
+        ok(ac[0][0] === 'given-name' && ac[0][1] === 'family-name' && ac[0][2] === 'bday-year', 'passenger 1 can be filled in by the phone (autofill)');
+        ok(ac[1][0] === 'off' && ac[1][1] === 'off', 'passenger 2 is not autofilled with the same name');
+        ok(ac.every((x) => x[3] === false), 'names are not autocorrected');
+        const px = await p.$('.ckp');
+        await (await px.$('[name=first]')).fill('Arta'); await (await px.$('[name=last]')).fill('Gashi');
+        await (await px.$('[name=dobd]')).selectOption('05'); await (await px.$('[name=dobm]')).selectOption('06'); await (await px.$('[name=doby]')).selectOption('1990');
+        await (await px.$('[name=nat]')).selectOption('XK');
+        await p.fill('#ckemail', 'test@example.com'); await p.waitForTimeout(700);
+        ok(await p.evaluate(() => /Arta/.test(localStorage.getItem('bv_ckdraft') || '')), 'booking draft is kept while typing');
+        await p.goto(BASE + 'index.html'); await p.waitForTimeout(1200);
+        ok(await p.$eval('#ckres', (e) => !e.hidden && e.offsetHeight > 0), 'home page offers "Continue your booking"');
+        await p.click('#ckresgo'); await p.waitForTimeout(4000);
+        const back = await p.evaluate(() => { const fs = document.querySelector('.ckp'); return [document.getElementById('chk').open, fs && fs.querySelector('[name=first]').value, fs && fs.querySelector('[name=doby]').value, fs && fs.querySelector('[name=nat]').value, document.getElementById('ckemail').value, !document.getElementById('ckdraft').hidden]; });
+        ok(back[0] && back[1] === 'Arta' && back[2] === '1990' && back[3] === 'XK' && back[4] === 'test@example.com' && back[5], 'continue opens the same flight with the details filled in (' + back.join(',') + ')');
+        await p.click('#ckdrx'); await p.waitForTimeout(200);
+        const cl = await p.evaluate(() => [document.querySelector('.ckp [name=first]').value, localStorage.getItem('bv_ckdraft'), document.getElementById('ckdraft').hidden]);
+        ok(cl[0] === '' && cl[1] === null && cl[2], '"Clear details" empties the form and deletes the draft');
+      }
+      ok(!errs.length, 'draft flow has no script errors ' + errs.join(' | '));
       await c.close();
     }
     // 3. Office payment is not offered for a flight tomorrow
