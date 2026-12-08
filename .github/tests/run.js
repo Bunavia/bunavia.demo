@@ -102,6 +102,24 @@ function inDays(n) { const d = new Date(); d.setDate(d.getDate() + n); return d.
       ok(!errs.length, 'draft flow has no script errors ' + errs.join(' | '));
       await c.close();
     }
+    // 2c. My bookings shows only this account's bookings, even when the same login is also an agent (agents can read all bookings)
+    {
+      const c = await ctx(b, { viewport: { width: 1280, height: 900 } });
+      await c.addInitScript((d) => {
+        window.__loggedIn = true;
+        const row = (ref, uid, first) => ({ reference: ref, user_id: uid, status: 'ticketed', created_at: '2026-12-01T10:00:00Z', total_eur: 120, payment_method: 'card', ticket_token: null, review_token: null,
+          trip: { from: 'Zürich', to: 'Prishtina', a: 'ZRH', b: 'PRN', dep: d, trip: 'One way', segments: [] }, passengers: [{ first, last: 'Test', type: 'adult' }] });
+        window.__bkRows = [row('BNVOWN001', 'u1', 'Arta'), row('BNVOTHER9', 'someone-else', 'Other')];
+      }, inDays(20));
+      const p = await c.newPage(); const errs = []; p.on('pageerror', (e) => { if (!ignore(e.message)) errs.push(e.message); });
+      await p.goto(BASE + 'index.html'); await p.waitForTimeout(1500);
+      await p.evaluate(() => { const m = document.getElementById('mmybk'); if (m) m.click(); }); await p.waitForTimeout(800);
+      const t = await p.evaluate(() => (document.getElementById('ablist') || {}).innerText || '');
+      ok(/BNVOWN001/.test(t), 'My bookings lists the account\'s own booking');
+      ok(!/BNVOTHER9/.test(t), 'My bookings never lists another customer\'s booking');
+      ok(!errs.length, 'My bookings has no script errors ' + errs.join(' | '));
+      await c.close();
+    }
     // 3. Office payment is not offered for a flight tomorrow
     {
       const c = await ctx(b, { viewport: { width: 1280, height: 900 } }); const p = await c.newPage();

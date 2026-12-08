@@ -2202,7 +2202,8 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
     var box=$('ablist');if(!sb||!user||!box)return;
     if(claimed!==user.id){claimed=user.id;var c=sb.rpc('claim_my_bookings');if(c&&c.then)return c.then(function(){loadBookings()},function(){loadBookings()})}
     liveOn();
-    function q(cols){return sb.from('booking_requests').select(cols).order('created_at',{ascending:false}).limit(20)}
+    // Only this account's own bookings. Agents may read all bookings in the database, so the filter by account is required here.
+    var uid=user.id;function q(cols){return sb.from('booking_requests').select(cols).eq('user_id',uid).order('created_at',{ascending:false}).limit(20)}
     q('reference,trip,total_eur,status,created_at,ticket_token,passengers,payment_method,review_token').then(function(r){return r&&r.error?q('reference,trip,total_eur,status,created_at,ticket_token,passengers,payment_method'):r}).then(function(r){return r&&r.error?q('reference,trip,total_eur,status,created_at'):r}).then(function(r){
       if(!r||r.error||!r.data||!r.data.length)return;BKS=r.data;
       var ST={pending_payment:T('Waiting for payment'),paid:T('Paid'),ticketed:T('Ticket issued'),cancelled:T('Cancelled')};
