@@ -261,11 +261,64 @@ dialog::backdrop{background:rgba(7,10,19,.55)}
       row:function(r){var bk=(data.bookings||[]).filter(function(x){return x.id===r.booking_id})[0];return [dt(r.created_at),'<b style="color:#B7791F;font-size:16px;letter-spacing:1px">'+'★★★★★'.slice(0,r.rating)+'</b><span style="color:#C9D4E2;font-size:16px;letter-spacing:1px">'+'★★★★★'.slice(r.rating)+'</span><br><small>'+r.rating+'/5</small>',esc(r.comment||'–')+(r.language?'<br><small>'+esc(r.language)+'</small>':''),esc(r.display_name)+'<br><small>'+esc(r.route||'')+(r.travel_month?' · '+esc(r.travel_month):'')+'</small>',bk?'<b class="mono">'+esc(bk.reference)+'</b><br><small>'+esc(bk.contact_email)+'</small>':'',statusSel('reviews',r.id,r.status,['pending','published','hidden'])+(r.published_at?'<br><small>'+dt(r.published_at)+'</small>':''),
         '<textarea class="i" rows="3" maxlength="1000" style="min-width:220px;width:100%" data-repv="'+esc(r.id)+'" placeholder="Opsionale – shfaqet nën vlerësim">'+esc(r.reply||'')+'</textarea><br><button class="btn sm" type="button" data-rep="'+esc(r.id)+'" style="margin-top:6px">Ruaj përgjigjen</button>']},
       text:function(r){return [r.display_name,r.comment,r.route,r.reply].join(' ')}},
+    agents:{t:'Agjentët',rpc:'agent_overview',mgr:true,
+      cols:['Emri','Email','Sheh të dhënat','2 hapa','Hyrja e fundit','Veprimi i fundit','7 ditët e fundit'],
+      row:function(a){
+        if(a.pending)return ['<b>'+esc(a.name)+'</b> <span class="st pending_payment">Ftesë në pritje</span>',esc(a.email),a.sees_from?'Nga '+dt(a.sees_from):'Gjithçka','–','Nuk është regjistruar ende','–','–'];
+        return ['<b>'+esc(a.name)+'</b>'+(a.is_manager?' <span class="st paid">Menaxher</span>':''),esc(a.email),a.sees_from?'Nga '+dt(a.sees_from):'<b>Gjithçka</b>',
+          a.two_step?'<b style="color:#1F7A4D">✓</b>':'<b style="color:#B42318">✗ jo ende</b>',a.last_sign_in_at?dt(a.last_sign_in_at):'–',a.last_action_at?dt(a.last_action_at):'–',
+          '<b>'+(a.actions_7d||0)+'</b> veprime<br><small>'+(a.updates_7d||0)+' ndryshime · '+(a.emails_7d||0)+' emaile</small>']},
+      text:function(a){return [a.name,a.email].join(' ')},
+      open:function(a){if(a.pending)return;$('q').value=a.name;setTab('activity')}},
+    activity:{t:'Aktiviteti i agjentëve',table:'agent_activity',order:'at',mgr:true,fk:'action',
+      flt:[['','Të gjitha veprimet'],['update','Ndryshime'],['email','Emaile të dërguara'],['view','Rezervime të hapura'],['login','Hyrje në panel']],
+      cols:['Koha','Agjenti','Veprimi','Për','Çfarë ndryshoi'],
+      row:function(a){return [dt(a.at),'<b>'+esc(a.agent_name)+'</b>',actName(a),actWhat(a),actDetails(a)]},
+      text:function(a){return [a.agent_name,a.ref,a.entity,JSON.stringify(a.details)].join(' ')},
+      open:function(a){if(a.entity!=='booking_requests')return;var b=(data.bookings||[]).filter(function(x){return String(x.id)===String(a.entity_id)})[0];if(b)openBooking(b)}},
     errors:{t:'Gabimet në faqe',table:'client_errors',order:'at',flt:[['new','Të pashqyrtuara'],['','Të gjitha']],match:function(r,f){return f==='new'?!r.seen:true},
       cols:['Koha','Faqja / hapi','Gabimi','Pajisja','Shqyrtuar'],
       row:function(e){return [dt(e.at),esc(e.page||'')+(e.step?'<br><small>'+esc(e.step)+'</small>':''),'<b>'+esc(e.message)+'</b>'+(e.detail?'<details><summary style="cursor:pointer;color:#5A6B80;font-size:12px">Detaje teknike</summary><pre style="white-space:pre-wrap;font-size:11px;max-width:560px;margin:6px 0 0">'+esc(e.detail)+'</pre></details>':''),esc(devName(e.ua))+(e.lang?'<br><small>'+esc(e.lang)+'</small>':''),'<label><input type="checkbox" data-errseen="'+esc(e.id)+'"'+(e.seen?' checked':'')+'> po</label>']},
       text:function(e){return [e.message,e.page,e.step,e.detail,e.ua].join(' ')}}
   };
+  // ---------- manager: how each recorded action is described ----------
+  var ENT={booking_requests:'Rezervimi',change_requests:'Kërkesa për ndryshim',group_requests:'Grupi',reviews:'Vlerësimi',price_alerts:'Njoftimi i çmimit',site_settings:'Cilësimet',panel:'Paneli'};
+  var FLD={status:'Statusi',airline_pnr:'PNR',ticket_numbers:'Numrat e biletave',total_eur:'Totali (€)',agent_note:'Shënimi i brendshëm',contact_email:'Email-i i klientit',contact_phone:'Telefoni i klientit',
+    passengers:'Pasagjerët',trip:'Udhëtimi',payment_method:'Mënyra e pagesës',pay_deadline:'Afati i pagesës',ticketed_at:'Lëshuar më',eticket_sent_at:'E-ticket dërguar më',offer_eur:'Oferta (€)',offer_sent_at:'Oferta dërguar më',
+    active:'Aktive',reply:'Përgjigja',value:'Vlera',language:'Gjuha',user_id:'Llogaria e klientit',reminder_out_at:'Kujtesa (vajtje)',reminder_ret_at:'Kujtesa (kthim)',review_requested_at:'Kërkesa për vlerësim'};
+  var MAIL={message:'Mesazh',reply:'Përgjigje',offer:'Ofertë',schedule:'Ndryshim orari'};
+  function actName(a){
+    if(a.action==='login')return 'Hyri në panel';
+    if(a.action==='view')return 'Hapi rezervimin';
+    if(a.action==='email')return 'Dërgoi email'+(a.details&&MAIL[a.details.kind]?' · '+MAIL[a.details.kind]:'');
+    var d=a.details||{};
+    if(d.status){var to=d.status.to;return to==='cancelled'?'<b style="color:#B42318">Anuloi</b>':to==='ticketed'?'<b style="color:#1F7A4D">Lëshoi biletën</b>':'Ndryshoi statusin'}
+    return 'Ndryshoi';
+  }
+  function actWhat(a){
+    if(a.action==='login')return '–';
+    var e=ENT[a.entity]||a.entity,r=a.ref?' <b class="mono">'+esc(a.ref)+'</b>':'';
+    if(a.action==='email'&&a.details)return e+r+'<br><small>'+esc(a.details.to||'')+'</small>';
+    return e+r;
+  }
+  function actVal(k,v){
+    if(v==null||v==='')return '<i style="color:#8696A9">bosh</i>';
+    if(k==='status')return esc(ST[v]||v);
+    if(/_at$|deadline/.test(k))return esc(dt(v));
+    if(Array.isArray(v))return esc(v.join(', '));
+    if(typeof v==='object')return esc(JSON.stringify(v));
+    if(typeof v==='boolean')return v?'po':'jo';
+    return esc(String(v));
+  }
+  function actDetails(a){
+    var d=a.details||{};
+    if(a.action==='email')return esc(d.subject||'')+(d.ok===false?' <b style="color:#B42318">· nuk u dërgua</b>':'');
+    if(a.action!=='update')return '';
+    return Object.keys(d).map(function(k){var x=d[k],n=esc(FLD[k]||k);
+      if(x&&x.changed)return '<div><b>'+n+'</b>: u ndryshua</div>';
+      var warn=(k==='contact_email'||k==='contact_phone'||k==='total_eur')?' style="color:#8A5A00"':'';
+      return '<div'+warn+'><b>'+n+'</b>: '+actVal(k,x&&x.from)+' → '+actVal(k,x&&x.to)+'</div>'}).join('');
+  }
   // Short device name from the browser's user agent
   function devName(u){u=String(u||'');var os=/iPhone|iPad/.test(u)?'iPhone/iPad':/Android/.test(u)?'Android':/Windows/.test(u)?'Windows':/Mac OS X/.test(u)?'Mac':/Linux/.test(u)?'Linux':'?';
     var br=/SamsungBrowser/.test(u)?'Samsung Internet':/EdgA?\//.test(u)?'Edge':/OPR\//.test(u)?'Opera':/FBAN|FBAV|Instagram/.test(u)?'Facebook/Instagram app':/CriOS|Chrome\//.test(u)?'Chrome':/FxiOS|Firefox\//.test(u)?'Firefox':/Safari\//.test(u)?'Safari':'?';return br+' · '+os}
@@ -276,7 +329,7 @@ dialog::backdrop{background:rgba(7,10,19,.55)}
   function statusSel(table,id,val,opts){return '<select class="i" style="min-width:150px" data-st="'+table+'" data-id="'+esc(id)+'">'+opts.map(function(o){return '<option value="'+o+'"'+(o===val?' selected':'')+'>'+esc(ST[o]||o)+'</option>'}).join('')+'</select>'}
 
   function tabs(){
-    $('tabs').innerHTML=Object.keys(V).map(function(k){var n=(data[k]||[]).length;return '<button class="tab" role="tab" type="button" data-tab="'+k+'" aria-selected="'+(k===cur)+'">'+esc(V[k].t)+'<span class="n">'+n+'</span></button>'}).join('');
+    $('tabs').innerHTML=Object.keys(V).filter(function(k){return MGR||!V[k].mgr}).map(function(k){var n=(data[k]||[]).length;return '<button class="tab" role="tab" type="button" data-tab="'+k+'" aria-selected="'+(k===cur)+'">'+esc(V[k].t)+'<span class="n">'+n+'</span></button>'}).join('');
   }
   function filtered(){
     var v=V[cur],rows=data[cur]||[],q=$('q').value.trim().toLowerCase(),f=$('flt').value;
@@ -331,17 +384,18 @@ dialog::backdrop{background:rgba(7,10,19,.55)}
     if(e.target.closest('[data-goch]'))setTab('changes','open');if(e.target.closest('[data-goerr]'))setTab('errors','new')});
   function load(){
     $('amsg').textContent='';
-    return Promise.all(Object.keys(V).map(function(k){
+    return Promise.all(Object.keys(V).filter(function(k){return MGR||!V[k].mgr}).map(function(k){
       var qy=V[k].rpc?sb.rpc(V[k].rpc):sb.from(V[k].table).select('*').order(V[k].order,{ascending:false}).limit(1000);
       return qy.then(function(r){
         if(r.error){data[k]=[];if(!/does not exist|schema cache/.test(r.error.message||''))console.warn(k,r.error.message)}else data[k]=r.data||[];
       });
-    }).concat([sb.from('flight_alerts').select('*').gte('created_at',new Date(Date.now()-2*864e5).toISOString()).order('created_at',{ascending:false}).limit(200).then(function(r){data._falerts=r.error?[]:(r.data||[])},function(){data._falerts=[]})])).then(function(){kpis();render()});
+    }).concat(MGR?[sb.rpc('agent_invites_list').then(function(r){data._inv=r.error?[]:(r.data||[]).filter(function(i){return !i.used_at})},function(){data._inv=[]})]:[]).concat([sb.from('flight_alerts').select('*').gte('created_at',new Date(Date.now()-2*864e5).toISOString()).order('created_at',{ascending:false}).limit(200).then(function(r){data._falerts=r.error?[]:(r.data||[])},function(){data._falerts=[]})])).then(function(){if(MGR&&data.agents)data.agents=data.agents.concat((data._inv||[]).map(function(i){return {pending:true,name:i.name,email:i.email,sees_from:i.sees_from}}));kpis();render()});
   }
 
   // ---------- booking details ----------
   var curB=null;
   function openBooking(b){
+    if(b&&b.id)sb.rpc('agent_log',{p_action:'view',p_entity:'booking_requests',p_id:b.id}).then(function(){},function(){});
     curB=b;var t=b.trip||{},ex=t.extras||{},segs=t.segments||[];
     $('bdt').textContent=b.reference+' · '+(t.from||'')+' → '+(t.to||'');
     var h='<div class="box"><h3>Udhëtimi</h3><div class="kv"><span>Lloji</span><b>'+esc(t.trip||'')+'</b><span>Datat</span><b>'+esc((t.dep||'')+(t.ret?' / '+t.ret:''))+'</b><span>Kompania</span><b>'+esc(t.airline||'')+'</b><span>Fluturimet</span><b class="mono">'+esc(t.flights||'')+'</b><span>Klasa</span><b>'+esc(t.cabin||'')+'</b></div>';
@@ -676,7 +730,10 @@ dialog::backdrop{background:rgba(7,10,19,.55)}
   // to a session that passed this step (aal2), so the check cannot be skipped in the browser.
   var mfaF=null;
   function mfaMsg(t,ok){$('mfamsg').className='msg'+(ok?'':' err');$('mfamsg').textContent=t||''}
-  function openApp(user){me=user;$('mfa').hidden=true;$('login').hidden=true;$('app').hidden=false;$('who').hidden=false;$('whon').textContent=user.email;setTab('bookings');load();revLinks()}
+  var MGR=false;
+  function openApp(user){me=user;$('mfa').hidden=true;$('login').hidden=true;$('app').hidden=false;$('who').hidden=false;$('whon').textContent=user.email;
+    sb.rpc('agent_log',{p_action:'login'}).then(function(){},function(){});
+    sb.rpc('is_manager').then(function(r){MGR=!!(r&&!r.error&&r.data)},function(){MGR=false}).then(function(){setTab('bookings');load();revLinks()})}
   // ---------- settings: Trustpilot / Google review links ----------
   function revLinks(){
     sb.from('site_settings').select('value,updated_at,updated_by').eq('key','review_links').maybeSingle().then(function(r){

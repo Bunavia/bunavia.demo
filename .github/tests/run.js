@@ -154,10 +154,34 @@ function inDays(n) { const d = new Date(); d.setDate(d.getDate() + n); return d.
       ok(await p.$eval('#srmsg', (e) => e.classList.contains('err')), 'review settings refuse a link that is not Trustpilot');
       await p.fill('#srtp', 'https://www.trustpilot.com/review/bunavia.com/'); await p.fill('#srgo', 'https://g.page/r/ABC123/review'); await p.click('#srf button[type=submit]'); await p.waitForTimeout(300);
       ok(await p.evaluate(() => (window.__ups || []).some((u) => u[0] === 'site_settings' && u[1].value.trustpilot === 'https://www.trustpilot.com/review/bunavia.com' && u[1].value.google)), 'review settings save the Trustpilot and Google links');
+      // Manager: agents overview and their activity
+      const tabsTxt = await p.$eval('#tabs', (e) => e.innerText);
+      ok(/Agjentët/.test(tabsTxt) && /Aktiviteti i agjentëve/.test(tabsTxt), 'manager sees the Agents and Activity tabs');
+      ok(await p.evaluate(() => (window.__rpcs || []).some((r) => r[0] === 'agent_log' && r[1].p_action === 'login')), 'panel login is recorded');
+      ok(await p.evaluate(() => (window.__rpcs || []).some((r) => r[0] === 'agent_log' && r[1].p_action === 'view' && r[1].p_entity === 'booking_requests')), 'opening a booking is recorded');
+      await p.evaluate(() => { document.querySelectorAll('dialog[open]').forEach((d) => d.close()); });
+      await p.click('#tabs [data-tab=agents]'); await p.waitForTimeout(200);
+      const ag = await p.$eval('#tb', (e) => e.innerText);
+      ok(/Altin/.test(ag) && /Menaxher/.test(ag) && /Sara/.test(ag) && /Ftesë në pritje/.test(ag), 'agents tab lists agents, the manager and pending invitations');
+      await p.click('#tabs [data-tab=activity]'); await p.waitForTimeout(200);
+      const act = await p.$eval('#tb', (e) => e.innerText);
+      ok(/Anuloi/.test(act) && /BNVTEST01/.test(act) && /Telefoni i klientit/.test(act) && /Hyri në panel/.test(act), 'activity tab shows cancellations, changed fields and logins');
       ok(!errs.length, 'agent panel has no script errors ' + errs.join(' | '));
       await c.close();
     }
     // Trustpilot / Google: hidden until the links are set in the panel, then shown in the footer
+    {
+      const c = await ctx(b, { viewport: { width: 1280, height: 900 } }, MOCK_ADMIN);
+      await c.addInitScript(() => { window.__MF = [{ id: 'v1', factor_type: 'totp', status: 'verified' }]; window.__mgr = false; });
+      const p = await c.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
+      await p.goto(BASE + 'admin.html'); await p.fill('#le', 'a@b.com'); await p.fill('#lp', 'pw'); await p.click('#login button[type=submit]');
+      await p.waitForTimeout(300); await p.fill('#mfac', '123456'); await p.click('#mfa button[type=submit]'); await p.waitForTimeout(700);
+      const t = await p.$eval('#tabs', (e) => e.innerText);
+      ok(/Rezervimet/.test(t) && !/Agjentët/.test(t) && !/Aktiviteti/.test(t), 'an ordinary agent does not see the manager tabs');
+      ok(await p.evaluate(() => !(window.__rpcs || []).some((r) => r[0] === 'agent_overview' || r[0] === 'agent_invites_list')), 'an ordinary agent does not load manager data');
+      ok(!errs.length, 'ordinary agent panel has no script errors ' + errs.join(' | '));
+      await c.close();
+    }
     console.log('3b. Review links');
     for (const on of [false, true]) {
       const c = await ctx(b, { viewport: { width: 1280, height: 900 } });
