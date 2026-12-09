@@ -120,6 +120,22 @@ function inDays(n) { const d = new Date(); d.setDate(d.getDate() + n); return d.
       ok(!errs.length, 'My bookings has no script errors ' + errs.join(' | '));
       await c.close();
     }
+    // 2d. B2B partner application page
+    {
+      const c = await ctx(b, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+      const p = await c.newPage(); const errs = []; p.on('pageerror', (e) => { if (!ignore(e.message)) errs.push(e.message); });
+      await p.goto(BASE + 'partner.html?src=email&lang=en'); await p.waitForTimeout(400);
+      ok(await p.$eval('h1', (e) => /partner of the BUNAVIA B2B platform/.test(e.textContent)), 'partner page opens in the language from the link');
+      await p.click('#go'); await p.waitForTimeout(150);
+      ok(await p.$eval('#msg', (e) => e.textContent.length > 0), 'partner form asks for the company name first');
+      await p.fill('#company', 'Test Travel'); await p.fill('#city', 'Prishtina, Kosovo'); await p.fill('#person', 'Arta Test'); await p.fill('#email', 'arta@example.com'); await p.fill('#phone', '+383 44 000 000');
+      await p.check('#agree'); await p.click('#go'); await p.waitForTimeout(400);
+      const ins = await p.evaluate(() => (window.__calls || []).filter((x) => x[0] === 'insert' && x[1] === 'agency_requests').map((x) => JSON.parse(x[2])));
+      ok(ins.length === 1 && ins[0].company === 'Test Travel' && ins[0].source === 'email' && ins[0].language === 'en', 'partner application is saved with its language and source');
+      ok(await p.$eval('#done', (e) => !e.hidden), 'partner page thanks the applicant');
+      ok(!errs.length, 'partner page has no script errors ' + errs.join(' | '));
+      await c.close();
+    }
     // 3. Office payment is not offered for a flight tomorrow
     {
       const c = await ctx(b, { viewport: { width: 1280, height: 900 } }); const p = await c.newPage();

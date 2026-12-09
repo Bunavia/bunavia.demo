@@ -2061,7 +2061,7 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
     var sb=window.__sb;
     if(!sb)return mail();
     b.disabled=true;m.textContent=T('Sending...');
-    sb.from('agency_requests').insert({company:d.get('company'),country_city:d.get('country_city'),contact_person:d.get('contact_person'),email:d.get('email'),phone:d.get('phone'),iata:d.get('iata'),business_type:d.get('type'),message:d.get('message')}).then(function(r){
+    sb.from('agency_requests').insert({company:d.get('company'),country_city:d.get('country_city'),contact_person:d.get('contact_person'),email:d.get('email'),phone:d.get('phone'),iata:d.get('iata'),business_type:d.get('type'),message:d.get('message'),language:(document.documentElement.lang||'en').slice(0,2),source:'site'}).then(function(r){
       b.disabled=false;
       if(r.error)return mail();
       f.reset();m.textContent=T('Thank you. We received your request and will contact you soon.');
