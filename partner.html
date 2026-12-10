@@ -7,8 +7,15 @@
 <meta name="description" content="Aplikoni për t’u bërë partner i platformës B2B të BUNAVIA: fluturime, hotele dhe paketa udhëtimi për agjenci dhe biznese.">
 <link rel="canonical" href="https://bunavia.com/partner.html">
 <meta property="og:title" content="Bëhuni partner B2B – BUNAVIA">
-<meta property="og:description" content="Platforma B2B e BUNAVIA për agjenci udhëtimi, tour operatorë dhe biznese.">
+<meta property="og:description" content="Bileta për Swiss, Lufthansa, Austrian, Eurowings dhe mbi 200 kompani të tjera ajrore, nga agjenci e akredituar nga IATA. Aplikoni për partneritet.">
 <meta property="og:url" content="https://bunavia.com/partner.html">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://bunavia.com/og-b2b.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="BUNAVIA B2B – Bëhuni partner. Swiss, Lufthansa, Austrian, Eurowings dhe mbi 200 kompani të tjera ajrore.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://bunavia.com/og-b2b.jpg">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="preload" href="/fonts/roboto-var.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/fonts/roboto.css">
 <style>
@@ -51,6 +58,22 @@ textarea.i{min-height:110px;resize:vertical}
 .done .ic{width:64px;height:64px;border-radius:50%;background:#E8F5EE;color:#1F7A4D;display:grid;place-items:center;margin:0 auto 12px}
 .contact{max-width:760px;margin:0 auto 40px;padding:0 16px;color:#4C5E73;font-size:14px;text-align:center}
 .contact a{color:#1D6FD8}
+.cta{display:inline-block;margin-top:20px;background:#fff;color:#0B1730;text-decoration:none;font-weight:700;border-radius:12px;padding:12px 20px;min-height:48px}
+.cta:hover{background:#E3ECF8}
+.box2{margin-top:0}
+.off{list-style:none;margin:0 0 6px;padding:0;display:grid;gap:12px}
+.off li{display:flex;gap:12px;align-items:flex-start;font-size:15px;color:#33475C}
+.off li svg{flex:none;margin-top:2px}
+.off b{color:#0F1C2E}
+h2.s{margin-top:26px}
+.al{display:grid;gap:0;border:1px solid #E3E9F1;border-radius:12px;overflow:hidden;margin-top:10px}
+.al div{display:grid;grid-template-columns:180px minmax(0,1fr);gap:12px;padding:12px 14px;border-top:1px solid #E3E9F1;font-size:15px}
+.al div:first-child{border-top:0}
+.al b{color:#0F1C2E}.al span{color:#33475C}
+@media (max-width:560px){.al div{grid-template-columns:1fr;gap:2px}}
+.note{font-size:13px;color:#5A6B80;margin:10px 0 0}
+.steps{margin:10px 0 0;padding-left:22px;display:grid;gap:8px;color:#33475C;font-size:15px}
+.steps a{color:#1D6FD8}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -70,8 +93,19 @@ textarea.i{min-height:110px;resize:vertical}
     <div class="ph"><b id="t_pk">Paketa udhëtimi</b><span id="t_pk2">Në plan</span></div>
   </div>
   <p class="air" id="t_air">Fluturime me <b>Swiss, Lufthansa, Austrian, Eurowings</b> dhe <b>mbi 200 kompani të tjera ajrore</b>.</p>
+  <a class="cta" href="#f" id="t_cta">Aplikoni tani</a>
 </section>
-<main class="box">
+<section class="box" aria-labelledby="t_oh">
+  <h2 id="t_oh">Çfarë ofrojmë</h2>
+  <ul class="off" id="off"></ul>
+  <h2 class="s" id="t_ah">Kompanitë ajrore</h2>
+  <p class="sub" style="margin:0" id="t_as">Ofrojmë bileta për mbi 200 kompani ajrore. Ndër to:</p>
+  <div class="al" id="al"></div>
+  <p class="note" id="t_an">Dhe shumë kompani të tjera. Disponueshmëria dhe çmimi i çdo fluturimi konfirmohen në momentin e rezervimit.</p>
+  <h2 class="s" id="t_sh">Si bëheni partner</h2>
+  <ol class="steps"><li id="t_s1">Plotësoni formularin më poshtë. Zgjat dy minuta.</li><li id="t_s2">Ekipi ynë ju kontakton për bashkëpunimin.</li><li id="t_s3">Llogaria juaj për agjenci hapet në lansimin e platformës.</li></ol>
+</section>
+<main class="box box2">
   <form id="f" novalidate>
     <h2 id="t_fh">Formulari i aplikimit</h2>
     <p class="sub" id="t_fs">Plotësoni të dhënat dhe ekipi ynë ju kontakton. Aplikimi nuk ju detyron për asgjë.</p>
@@ -115,18 +149,26 @@ textarea.i{min-height:110px;resize:vertical}
     sq:'Pajtohem që BUNAVIA të më kontaktojë për këtë aplikim. <a href="legal.html#privacy" target="_blank" rel="noopener">Politika e privatësisë</a>',
     en:'I agree that BUNAVIA may contact me about this application. <a href="legal.html#privacy" target="_blank" rel="noopener">Privacy policy</a>',
     de:'Ich bin einverstanden, dass BUNAVIA mich zu dieser Bewerbung kontaktiert. <a href="legal.html#privacy" target="_blank" rel="noopener">Datenschutz</a>'};
+  var CK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1D6FD8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>';
+  var OFF={
+    sq:[['Bileta ajrore nga mbi 200 kompani ajrore','në linja të rregullta në Evropë dhe në gjithë botën.'],['Bileta nga agjenci e akredituar nga IATA','biletat lëshohen drejtpërdrejt te kompanitë ajrore. Për Lufthansa, Swiss dhe Austrian kemi autorizim direkt nga Lufthansa Group.'],['Platformë për punën tuaj të përditshme','kërkoni dhe krahasoni tarifat, ruani të dhënat e pasagjerëve dhe ndiqni çdo rezervim me kodin e rezervimit (PNR), numrat e biletave dhe statusin.'],['Grupe me 10 e më shumë udhëtarë','ofertë e veçantë nga ekipi ynë brenda një dite pune.'],['Ndryshime dhe anulime','kërkesat i dërgoni nga platforma dhe ekipi ynë i trajton sipas rregullave të tarifës së kompanisë ajrore.'],['Faturë në emër të kompanisë','me numrin e biznesit ose të TVSH-së.'],['Dokumente gati për klientët tuaj','e-ticket me email dhe PDF në shqip, anglisht, gjermanisht dhe frëngjisht, kujtesë për check-in një ditë para fluturimit dhe njoftim kur kompania ajrore ndryshon orarin.'],['Mbështetje nga ekipi ynë','telefon, WhatsApp dhe email; zyra në Prishtinë e hapur e hënë–e premte 09:00–17:00 dhe të shtunën 09:00–14:00.']],
+    en:[['Air tickets from more than 200 airlines','on scheduled routes across Europe and worldwide.'],['Tickets from an IATA-accredited agency','tickets are issued directly with the airlines. For Lufthansa, Swiss and Austrian we hold direct ticketing authority from Lufthansa Group.'],['A platform for your daily work','search and compare fares, keep passenger details and follow every booking with its booking code (PNR), ticket numbers and status.'],['Groups of 10 or more travellers','a dedicated offer from our team within one working day.'],['Changes and cancellations','send requests from the platform and our team handles them under the airline’s fare rules.'],['Invoices in your company’s name','with your business or VAT number.'],['Documents ready for your clients','e-tickets by email and PDF in Albanian, English, German and French, a check-in reminder the day before the flight and a notice when the airline changes the schedule.'],['Support from our team','phone, WhatsApp and email; our office in Prishtina is open Mon–Fri 09:00–17:00 and Sat 09:00–14:00.']],
+    de:[['Flugtickets von über 200 Airlines','auf Linienflügen in Europa und weltweit.'],['Tickets von einer IATA-akkreditierten Agentur','Tickets werden direkt bei den Airlines ausgestellt. Für Lufthansa, Swiss und Austrian haben wir eine direkte Ticketing-Berechtigung der Lufthansa Group.'],['Eine Plattform für Ihre tägliche Arbeit','Tarife suchen und vergleichen, Passagierdaten speichern und jede Buchung mit Buchungscode (PNR), Ticketnummern und Status verfolgen.'],['Gruppen ab 10 Reisenden','ein eigenes Angebot unseres Teams innerhalb eines Werktags.'],['Umbuchungen und Stornierungen','Anfragen senden Sie über die Plattform, unser Team bearbeitet sie nach den Tarifbedingungen der Airline.'],['Rechnung auf Ihr Unternehmen','mit Ihrer Firmen- oder USt-Nummer.'],['Unterlagen fertig für Ihre Kunden','E-Tickets per E-Mail und als PDF auf Albanisch, Englisch, Deutsch und Französisch, Check-in-Erinnerung am Vortag und Hinweis bei Flugplanänderungen.'],['Unterstützung durch unser Team','Telefon, WhatsApp und E-Mail; unser Büro in Prishtina ist Mo–Fr 09:00–17:00 und Sa 09:00–14:00 geöffnet.']]};
+  var REG={sq:['Grupi Lufthansa','Evropa','Ballkani dhe Turqia','Lindja e Mesme','Amerika','Azia dhe Oqeania','Afrika'],en:['Lufthansa Group','Europe','Balkans and Turkey','Middle East','Americas','Asia and Oceania','Africa'],de:['Lufthansa Group','Europa','Balkan und Türkei','Naher Osten','Amerika','Asien und Ozeanien','Afrika']};
+  var AL=['Lufthansa, Swiss, Austrian Airlines, Brussels Airlines, Eurowings, Edelweiss, ITA Airways','Air France, KLM, British Airways, Iberia, Aer Lingus, SAS, Finnair, TAP Air Portugal, LOT Polish Airlines, Air Europa, Condor, Icelandair, Luxair, airBaltic, TAROM, Bulgaria Air','Air Serbia, Croatia Airlines, Aegean Airlines, Turkish Airlines, Pegasus Airlines','Emirates, Qatar Airways, Etihad Airways, flydubai, Saudia, Royal Jordanian, Middle East Airlines, Gulf Air, Oman Air','United Airlines, American Airlines, Delta Air Lines, Air Canada, WestJet, LATAM, Avianca, Copa Airlines, Aeroméxico','Singapore Airlines, Cathay Pacific, Thai Airways, Japan Airlines, ANA, Korean Air, Air China, China Eastern, Air India, Malaysia Airlines, Vietnam Airlines, Qantas','Ethiopian Airlines, EgyptAir, Royal Air Maroc, Kenya Airways, South African Airways, Tunisair'];
+  function esc(t){return String(t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   var T={
-    sq:{title:'Bëhuni partner B2B – BUNAVIA',langl:'Gjuha',t_tag:'B2B · THIRRJE PËR PARTNERË',t_h:'Bëhuni partner i platformës B2B të BUNAVIA',t_p:'Për agjenci udhëtimi, tour operatorë dhe biznese që organizojnë udhëtime. Kërkoni, rezervoni dhe menaxhoni produktet e udhëtimit në një vend.',
+    sq:{t_cta:'Aplikoni tani',t_oh:'Çfarë ofrojmë',t_ah:'Kompanitë ajrore',t_as:'Ofrojmë bileta për mbi 200 kompani ajrore. Ndër to:',t_an:'Dhe shumë kompani të tjera. Disponueshmëria dhe çmimi i çdo fluturimi konfirmohen në momentin e rezervimit.',t_sh:'Si bëheni partner',t_s1:'Plotësoni formularin më poshtë. Zgjat dy minuta.',t_s2:'Ekipi ynë ju kontakton për bashkëpunimin.',t_s3:'Llogaria juaj për agjenci hapet në lansimin e platformës.',title:'Bëhuni partner B2B – BUNAVIA',langl:'Gjuha',t_tag:'B2B · THIRRJE PËR PARTNERË',t_h:'Bëhuni partner i platformës B2B të BUNAVIA',t_p:'Për agjenci udhëtimi, tour operatorë dhe biznese që organizojnë udhëtime. Kërkoni, rezervoni dhe menaxhoni produktet e udhëtimit në një vend.',
       t_f:'Fluturime',t_f2:'Së pari',t_ho:'Hotele',t_ho2:'Në vazhdim',t_pk:'Paketa udhëtimi',t_pk2:'Në plan',t_fh:'Formulari i aplikimit',t_fs:'Plotësoni të dhënat dhe ekipi ynë ju kontakton. Aplikimi nuk ju detyron për asgjë.',
       t_c:'Emri i agjencisë ose kompanisë',t_ci:'Qyteti dhe shteti',t_pe:'Personi kontaktues',t_ty:'Lloji i biznesit',o1:'Agjenci udhëtimi',o2:'Tour operator',o3:'Udhëtime korporative',o4:'Tjetër',t_em:'Email',t_ph:'Telefoni ose WhatsApp',t_ia:'Kodi IATA',t_ia2:'(nëse keni)',t_me:'Mesazhi',
       go:'Dërgo aplikimin',t_dh:'Faleminderit! Aplikimi u dërgua.',t_dp:'Ju dërguam një konfirmim me email. Ekipi ynë e shqyrton aplikimin dhe ju kontakton së shpejti.',t_back:'Kthehu te bunavia.com',t_q:'Pyetje?',
       eC:'Shkruani emrin e agjencisë ose kompanisë.',eE:'Shkruani një adresë emaili të saktë.',eA:'Ju lutemi pranoni që t’ju kontaktojmë.',eMany:'Keni dërguar tashmë aplikime sot. Na shkruani te info@bunavia.com.',eNet:'Aplikimi nuk u dërgua. Provoni përsëri ose na shkruani te info@bunavia.com.',sending:'Duke dërguar…'},
-    en:{title:'Become a B2B partner – BUNAVIA',langl:'Language',t_tag:'B2B · CALL FOR PARTNERS',t_h:'Become a partner of the BUNAVIA B2B platform',t_p:'For travel agencies, tour operators and companies that organise travel. Search, book and manage travel products in one place.',
+    en:{t_cta:'Apply now',t_oh:'What we offer',t_ah:'Airlines',t_as:'We offer tickets on more than 200 airlines, including:',t_an:'And many more. Availability and the price of each flight are confirmed at the time of booking.',t_sh:'How to become a partner',t_s1:'Fill in the form below. It takes two minutes.',t_s2:'Our team contacts you about the cooperation.',t_s3:'Your agency account opens when the platform launches.',title:'Become a B2B partner – BUNAVIA',langl:'Language',t_tag:'B2B · CALL FOR PARTNERS',t_h:'Become a partner of the BUNAVIA B2B platform',t_p:'For travel agencies, tour operators and companies that organise travel. Search, book and manage travel products in one place.',
       t_f:'Flights',t_f2:'First',t_ho:'Hotels',t_ho2:'Next',t_pk:'Travel packages',t_pk2:'Planned',t_fh:'Application form',t_fs:'Fill in your details and our team will contact you. Applying does not commit you to anything.',
       t_c:'Agency or company name',t_ci:'City and country',t_pe:'Contact person',t_ty:'Type of business',o1:'Travel agency',o2:'Tour operator',o3:'Corporate travel',o4:'Other',t_em:'Email',t_ph:'Phone or WhatsApp',t_ia:'IATA code',t_ia2:'(if you have one)',t_me:'Message',
       go:'Send application',t_dh:'Thank you! Your application was sent.',t_dp:'We sent you a confirmation by email. Our team reviews your application and will contact you soon.',t_back:'Back to bunavia.com',t_q:'Questions?',
       eC:'Enter the agency or company name.',eE:'Enter a valid email address.',eA:'Please agree that we may contact you.',eMany:'You have already sent applications today. Write to us at info@bunavia.com.',eNet:'The application was not sent. Try again or write to us at info@bunavia.com.',sending:'Sending…'},
-    de:{title:'B2B-Partner werden – BUNAVIA',langl:'Sprache',t_tag:'B2B · AUFRUF FÜR PARTNER',t_h:'Werden Sie Partner der BUNAVIA-B2B-Plattform',t_p:'Für Reisebüros, Reiseveranstalter und Unternehmen, die Reisen organisieren. Reiseprodukte an einem Ort suchen, buchen und verwalten.',
+    de:{t_cta:'Jetzt bewerben',t_oh:'Was wir bieten',t_ah:'Airlines',t_as:'Wir bieten Tickets von über 200 Airlines, darunter:',t_an:'Und viele weitere. Verfügbarkeit und Preis jedes Fluges werden bei der Buchung bestätigt.',t_sh:'So werden Sie Partner',t_s1:'Füllen Sie das Formular unten aus. Es dauert zwei Minuten.',t_s2:'Unser Team kontaktiert Sie zur Zusammenarbeit.',t_s3:'Ihr Agentur-Konto wird zum Start der Plattform eröffnet.',title:'B2B-Partner werden – BUNAVIA',langl:'Sprache',t_tag:'B2B · AUFRUF FÜR PARTNER',t_h:'Werden Sie Partner der BUNAVIA-B2B-Plattform',t_p:'Für Reisebüros, Reiseveranstalter und Unternehmen, die Reisen organisieren. Reiseprodukte an einem Ort suchen, buchen und verwalten.',
       t_f:'Flüge',t_f2:'Zuerst',t_ho:'Hotels',t_ho2:'Als Nächstes',t_pk:'Reisepakete',t_pk2:'Geplant',t_fh:'Bewerbungsformular',t_fs:'Füllen Sie Ihre Angaben aus, unser Team meldet sich bei Ihnen. Die Bewerbung ist unverbindlich.',
       t_c:'Name des Reisebüros oder Unternehmens',t_ci:'Stadt und Land',t_pe:'Ansprechperson',t_ty:'Art des Unternehmens',o1:'Reisebüro',o2:'Reiseveranstalter',o3:'Geschäftsreisen',o4:'Andere',t_em:'E-Mail',t_ph:'Telefon oder WhatsApp',t_ia:'IATA-Code',t_ia2:'(falls vorhanden)',t_me:'Nachricht',
       go:'Bewerbung senden',t_dh:'Vielen Dank! Ihre Bewerbung wurde gesendet.',t_dp:'Wir haben Ihnen eine Bestätigung per E-Mail geschickt. Unser Team prüft Ihre Bewerbung und meldet sich in Kürze.',t_back:'Zurück zu bunavia.com',t_q:'Fragen?',
@@ -141,6 +183,8 @@ textarea.i{min-height:110px;resize:vertical}
     document.documentElement.lang=lang;document.title=u('title');$('lang').value=lang;
     Object.keys(T.sq).forEach(function(k){var el=$(k);if(el&&k!=='title')el.textContent=u(k)});
     $('t_air').innerHTML=air[lang];$('t_ok').innerHTML=ok[lang];
+    $('off').innerHTML=OFF[lang].map(function(o){return '<li>'+CK+'<span><b>'+esc(o[0])+'</b>: '+esc(o[1])+'</span></li>'}).join('');
+    $('al').innerHTML=REG[lang].map(function(r,i){return '<div><b>'+esc(r)+'</b><span>'+esc(AL[i])+'</span></div>'}).join('');
   }
   $('lang').addEventListener('change',function(){lang=this.value;try{localStorage.setItem('bv_lang',lang)}catch(e){}paint()});
   paint();
