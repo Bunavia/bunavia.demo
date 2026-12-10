@@ -126,6 +126,10 @@ function inDays(n) { const d = new Date(); d.setDate(d.getDate() + n); return d.
       const p = await c.newPage(); const errs = []; p.on('pageerror', (e) => { if (!ignore(e.message)) errs.push(e.message); });
       await p.goto(BASE + 'partner.html?src=email&lang=en'); await p.waitForTimeout(400);
       ok(await p.$eval('h1', (e) => /partner of the BUNAVIA B2B platform/.test(e.textContent)), 'partner page opens in the language from the link');
+      ok(await p.$$eval('#al details', (l) => l.length) === 6 && await p.$$eval('#al .cty', (l) => l.length) === 156, 'partner page lists the airlines in 6 regions and 156 countries');
+      await p.fill('#alq', 'chair'); await p.waitForTimeout(150);
+      ok(await p.$eval('#al', (e) => /Switzerland/.test(e.innerText) && /Chair Airlines/.test(e.innerText) && !/Lufthansa/.test(e.innerText)), 'airline search finds Chair Airlines under Switzerland');
+      await p.fill('#alq', '');
       await p.click('#go'); await p.waitForTimeout(150);
       ok(await p.$eval('#msg', (e) => e.textContent.length > 0), 'partner form asks for the company name first');
       await p.fill('#company', 'Test Travel'); await p.fill('#city', 'Prishtina, Kosovo'); await p.fill('#person', 'Arta Test'); await p.fill('#email', 'arta@example.com'); await p.fill('#phone', '+383 44 000 000');
