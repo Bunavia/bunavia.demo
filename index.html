@@ -1911,11 +1911,12 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
     document.getElementById('direct').checked=!!p.stops;document.getElementById('flex').checked=!!p.flex;var nr0=document.getElementById('near');if(nr0)nr0.checked=!!p.near;
   }
   // ---------- RECENT SEARCHES: kept only in this browser (localStorage), never sent anywhere ----------
+  // Only today's searches are shown; they are cleared automatically when a new day starts.
   var RK='bv_recent';
-  function getRecent(){try{var x=JSON.parse(localStorage.getItem(RK)||'[]');return Array.isArray(x)?x:[]}catch(e){return []}}
+  function getRecent(){try{var x=JSON.parse(localStorage.getItem(RK)||'[]');if(!Array.isArray(x))return [];var t=iso(new Date()),y=x.filter(function(o){return o&&o.day===t});if(y.length!==x.length)localStorage.setItem(RK,JSON.stringify(y));return y}catch(e){return []}}
   function putRecent(x){try{localStorage.setItem(RK,JSON.stringify(x.slice(0,5)))}catch(e){}}
   function saveRecent(p){
-    var n=window.__paxN?window.__paxN():{a:1,c:0,i:0},it={a:p.a,b:p.b,dep:p.dep,ret:p.trip==='Return'?p.ret:'',trip:p.trip,cabin:p.cabin,stops:p.stops?1:0,flex:!!p.flex,n:n};
+    var n=window.__paxN?window.__paxN():{a:1,c:0,i:0},it={day:iso(new Date()),a:p.a,b:p.b,dep:p.dep,ret:p.trip==='Return'?p.ret:'',trip:p.trip,cabin:p.cabin,stops:p.stops?1:0,flex:!!p.flex,n:n};
     var k=function(o){return [code(o.a),code(o.b),o.dep,o.ret,o.trip].join('|')};
     putRecent([it].concat(getRecent().filter(function(o){return k(o)!==k(it)})));renderRecent();
   }

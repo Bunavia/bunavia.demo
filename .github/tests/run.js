@@ -140,6 +140,20 @@ function inDays(n) { const d = new Date(); d.setDate(d.getDate() + n); return d.
       ok(!errs.length, 'partner page has no script errors ' + errs.join(' | '));
       await c.close();
     }
+    // 2d2. Recent searches show only today's searches and are cleared when a new day starts
+    {
+      const c = await ctx(b, { viewport: { width: 1280, height: 800 } }); const p = await c.newPage();
+      const today = inDays(0), yest = inDays(-1), dep = inDays(30);
+      await c.addInitScript(([t, y, d]) => { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('bv_recent', JSON.stringify([
+        { day: t, a: 'Prishtina (PRN)', b: 'Zurich (ZRH)', dep: d, ret: '', trip: 'One-way', cabin: 'Economy', n: { a: 1, c: 0, i: 0 } },
+        { day: y, a: 'Prishtina (PRN)', b: 'Munich (MUC)', dep: d, ret: '', trip: 'One-way', cabin: 'Economy', n: { a: 1, c: 0, i: 0 } },
+        { a: 'Prishtina (PRN)', b: 'Vienna (VIE)', dep: d, ret: '', trip: 'One-way', cabin: 'Economy', n: { a: 1, c: 0, i: 0 } }])); } }, [today, yest, dep]);
+      await p.goto(BASE + 'index.html'); await p.waitForTimeout(600);
+      const t = await p.$eval('#rcl', (e) => e.textContent);
+      ok(/Zurich/.test(t) && !/Munich/.test(t) && !/Vienna/.test(t), 'recent searches show only today\'s searches');
+      ok(await p.evaluate(() => JSON.parse(localStorage.getItem('bv_recent')).length) === 1, 'searches from earlier days are deleted from the browser');
+      await c.close();
+    }
     // 2e. Language by country (device time zone) and only the needed language file is loaded
     console.log('2e. Language by country');
     for (const [tz, loc, want, label] of [['Europe/Berlin', 'en-US', 'de', 'Germany'], ['Europe/Vienna', 'en-GB', 'de', 'Austria'], ['Europe/Zurich', 'de-CH', 'de', 'Switzerland, German browser'],
