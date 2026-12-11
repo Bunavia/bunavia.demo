@@ -151,6 +151,7 @@ h2.s{margin-top:26px}
   </div>
 </main>
 <p class="contact"><span id="t_q">Pyetje?</span> <a href="mailto:info@bunavia.com">info@bunavia.com</a> · <a href="tel:+38346100031">+383 46 100 031</a></p>
+<script src="bv-lang.js?v=20261212"></script>
 <script src="b2b-airlines.js?v=20261210"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
 <script>
@@ -211,7 +212,7 @@ h2.s{margin-top:26px}
   // Language: ?lang= in the link, else the one chosen on bunavia.com, else German browsers get German, everyone else Albanian
   var q=new URLSearchParams(location.search),lang='sq',saved='';
   try{saved=localStorage.getItem('bv_lang')||''}catch(e){}
-  if(T[q.get('lang')])lang=q.get('lang');else if(T[saved])lang=saved;else if(saved==='fr')lang='en';else if(/^de/i.test(navigator.language||''))lang='de';
+  if(window.bvPickLang)lang=bvPickLang(Object.keys(T));else if(T[q.get('lang')])lang=q.get('lang');else if(T[saved])lang=saved;
   function u(k){return (T[lang]||T.sq)[k]}
   function paint(){
     document.documentElement.lang=lang;document.title=u('title');$('lang').value=lang;

@@ -367,8 +367,15 @@ dialog::backdrop{background:rgba(7,10,19,.55)}
     var auto=b.filter(function(x){return x.status==='cancelled'&&x.updated_by==='Automatik'&&Date.parse(x.updated_at||0)>day}).map(function(x){return item(x,'pa pagesë')});
     var fl=fa.filter(function(x){return Date.parse(x.created_at)>day}).map(function(x){var bk=b.filter(function(y){return y.id===x.booking_id})[0];return bk?item(bk,esc(FAK[x.kind]||x.kind)):''}).filter(Boolean);
     var errs=(data.errors||[]).filter(function(x){return !x.seen}).map(function(x){return '<li><button type="button" data-goerr="1">'+esc(String(x.message).slice(0,48))+'</button><span>'+esc(dt(x.at).slice(0,16))+'</span></li>'});
+    // Automatic emails that were not sent (the office also gets one warning email per case)
+    var MW={booking_requests:'Rezervim',group_requests:'Grup',change_requests:'Kërkesë',agency_requests:'B2B'};
+    var mails=(data._mail||[]).map(function(x){var bk=x.tbl==='booking_requests'?b.filter(function(y){return String(y.id)===String(x.rec_id)})[0]:null;
+      var why=x.detail==='not started'?'nuk u nis':x.detail==='no response'?'pa përgjigje':/"to":\["[^"]+"\][^}]*?"ok":false|"ok":false,"to"/.test(x.detail||'')?'adresa/dërgimi dështoi':'gabim '+(x.status||'');
+      var lab=(x.fn==='send-eticket'?'E-ticket':(MW[x.tbl]||x.tbl))+' '+(x.ref||'');
+      return '<li>'+(bk?'<button type="button" data-ob="'+esc(bk.id)+'">'+esc(lab)+'</button>':'<b>'+esc(lab)+'</b>')+'<span>'+esc(why)+' · '+esc(dt(x.created_at).slice(0,16))+' <button type="button" class="btn gh sm" data-mres="'+esc(x.id)+'" title="Klienti u kontaktua – hiqe nga lista">✓ U zgjidh</button></span></li>'});
     var d=new Date();
     $('sum').innerHTML='<h2>Përmbledhja e ditës <small>'+esc(dt(d.toISOString()))+' · rifreskohet çdo 2 minuta</small></h2><div class="sumg">'+
+      (mails.length?card('⚠️ Emaila që nuk u dërguan',mails,'',true):'')+
       card('Pagesë në zyrë – në pritje',off,'Asnjë rezervim në pritje.',true)+
       card('Të paguara, pa biletë',paid,'Asnjë.',true)+
       card('Pret pagesën (metoda të tjera)',other,'Asnjë.')+
@@ -381,6 +388,7 @@ dialog::backdrop{background:rgba(7,10,19,.55)}
   }
   var PMN={card:'Kartelë',apple_pay:'Apple Pay',google_pay:'Google Pay',bank_transfer:'Transfer bankar',office:'Në zyrë'},FAK={flight_delay:'Vonesë',flight_schedule:'Orar i ri',flight_cancel:'Anulim'};
   document.addEventListener('click',function(e){var o=e.target.closest('[data-ob]');if(o){var bk=(data.bookings||[]).filter(function(x){return String(x.id)===o.dataset.ob})[0];if(bk)openBooking(bk);return}
+    var mr=e.target.closest('[data-mres]');if(mr){mr.disabled=true;sb.from('notify_track').update({resolved_at:new Date().toISOString(),resolved_by:(me&&me.email)||'agjent'}).eq('id',mr.dataset.mres).then(function(r){if(!r.error){data._mail=(data._mail||[]).filter(function(x){return String(x.id)!==mr.dataset.mres});summary()}else mr.disabled=false});return}
     if(e.target.closest('[data-goch]'))setTab('changes','open');if(e.target.closest('[data-goerr]'))setTab('errors','new')});
   function load(){
     $('amsg').textContent='';
@@ -389,7 +397,7 @@ dialog::backdrop{background:rgba(7,10,19,.55)}
       return qy.then(function(r){
         if(r.error){data[k]=[];if(!/does not exist|schema cache/.test(r.error.message||''))console.warn(k,r.error.message)}else data[k]=r.data||[];
       });
-    }).concat(MGR?[sb.rpc('agent_invites_list').then(function(r){data._inv=r.error?[]:(r.data||[]).filter(function(i){return !i.used_at})},function(){data._inv=[]})]:[]).concat([sb.from('flight_alerts').select('*').gte('created_at',new Date(Date.now()-2*864e5).toISOString()).order('created_at',{ascending:false}).limit(200).then(function(r){data._falerts=r.error?[]:(r.data||[])},function(){data._falerts=[]})])).then(function(){if(MGR&&data.agents)data.agents=data.agents.concat((data._inv||[]).map(function(i){return {pending:true,name:i.name,email:i.email,sees_from:i.sees_from}}));kpis();render()});
+    }).concat(MGR?[sb.rpc('agent_invites_list').then(function(r){data._inv=r.error?[]:(r.data||[]).filter(function(i){return !i.used_at})},function(){data._inv=[]})]:[]).concat([sb.from('notify_track').select('id,fn,tbl,rec_id,ref,created_at,status,detail').eq('ok',false).is('resolved_at',null).gte('created_at',new Date(Date.now()-14*864e5).toISOString()).order('created_at',{ascending:false}).limit(100).then(function(r){data._mail=r.error?[]:(r.data||[])},function(){data._mail=[]})]).concat([sb.from('flight_alerts').select('*').gte('created_at',new Date(Date.now()-2*864e5).toISOString()).order('created_at',{ascending:false}).limit(200).then(function(r){data._falerts=r.error?[]:(r.data||[])},function(){data._falerts=[]})])).then(function(){if(MGR&&data.agents)data.agents=data.agents.concat((data._inv||[]).map(function(i){return {pending:true,name:i.name,email:i.email,sees_from:i.sees_from}}));kpis();render()});
   }
 
   // ---------- booking details ----------

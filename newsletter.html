@@ -60,6 +60,7 @@ button[disabled]{opacity:.6;cursor:default}
 <main class="box" id="main">
   <div id="st" class="state"><div class="ic">…</div><h1 id="sth"></h1><p id="stp"></p><a id="sta" href="/"></a></div>
 </main>
+<script src="bv-lang.js?v=20261212"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
 <script>
 (function(){
@@ -72,7 +73,7 @@ button[disabled]{opacity:.6;cursor:default}
   };
   function $(i){return document.getElementById(i)}
   var q=new URLSearchParams(location.search),tok=q.get('t')||'',act=q.get('a')==='unsubscribe'?'unsubscribe':'confirm',lang='en',state='loading';
-  try{var s=localStorage.getItem('bv_lang');if(UI[s])lang=s;else{var n=(navigator.language||'').slice(0,2);if(UI[n])lang=n}}catch(e){}
+  if(window.bvPickLang)lang=bvPickLang(Object.keys(UI));else try{var s=localStorage.getItem('bv_lang');if(UI[s])lang=s;else{var n=(navigator.language||'').slice(0,2);if(UI[n])lang=n}}catch(e){}
   function u(k){return (UI[lang]||UI.en)[k]}
   function paint(){document.documentElement.lang=lang;$('lang').value=lang;
     var S={loading:['loading',''],ok:['okH','okP'],already:['alreadyH','alreadyP'],removed:['removedH','removedP'],not_found:['badH','badP'],off:['offH','offP']}[state];

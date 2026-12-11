@@ -140,6 +140,29 @@ function inDays(n) { const d = new Date(); d.setDate(d.getDate() + n); return d.
       ok(!errs.length, 'partner page has no script errors ' + errs.join(' | '));
       await c.close();
     }
+    // 2e. Language by country (device time zone) and only the needed language file is loaded
+    console.log('2e. Language by country');
+    for (const [tz, loc, want, label] of [['Europe/Berlin', 'en-US', 'de', 'Germany'], ['Europe/Vienna', 'en-GB', 'de', 'Austria'], ['Europe/Zurich', 'de-CH', 'de', 'Switzerland, German browser'],
+      ['Europe/Zurich', 'fr-CH', 'fr', 'Switzerland, French browser'], ['Europe/Paris', 'en-US', 'fr', 'France'], ['Europe/Belgrade', 'en-US', 'sq', 'Kosovo'], ['Europe/Berlin', 'sq-AL', 'sq', 'Germany, Albanian phone'],
+      ['Europe/London', 'de-DE', 'en', 'UK'], ['America/New_York', 'en-US', 'en', 'USA']]) {
+      const c = await ctx(b, { viewport: { width: 1280, height: 800 }, timezoneId: tz, locale: loc }); const p = await c.newPage(); const errs = [], js = [];
+      p.on('pageerror', (e) => { if (!ignore(e.message)) errs.push(e.message); }); p.on('request', (r) => { const m = r.url().match(/i18n\/(\w+)\.js/); if (m) js.push(m[1]); });
+      await p.goto(BASE + 'index.html'); await p.waitForTimeout(500);
+      const exp = { de: 'So funktioniert’s', fr: 'Comment ça marche', sq: 'Si funksionon', en: 'How it works' }[want];
+      ok(await p.$eval('html', (e) => e.lang) === want && await p.$eval('a[href="#how"]', (e, x) => e.textContent.trim() === x, exp), `${label}: home page opens in ${want}`);
+      ok(js.join() === (want === 'en' ? '' : want), `${label}: only the ${want} text file is loaded (${js.join() || 'none'})`);
+      ok(!errs.length, `${label}: no script errors ` + errs.join(' | '));
+      if (label === 'Germany') {
+        await p.$eval('#lang', (e) => { e.value = 'sq'; e.dispatchEvent(new Event('change')); }); await p.waitForTimeout(400);
+        ok(await p.$eval('a[href="#how"]', (e) => e.textContent.trim() === 'Si funksionon') && js.join() === 'de,sq', 'switching language loads that language and translates the page');
+        await p.reload(); await p.waitForTimeout(400);
+        ok(await p.$eval('html', (e) => e.lang) === 'sq', 'the visitor\'s own choice wins over the country next time');
+        await p.goto(BASE + 'partner.html'); await p.waitForTimeout(300);
+        ok(await p.$eval('html', (e) => e.lang) === 'sq', 'partner page follows the visitor\'s choice');
+      }
+      if (label === 'Austria') { await p.goto(BASE + 'partner.html'); await p.waitForTimeout(300); ok(await p.$eval('html', (e) => e.lang) === 'de', 'partner page opens in German in Austria'); }
+      await c.close();
+    }
     // 3. Office payment is not offered for a flight tomorrow
     {
       const c = await ctx(b, { viewport: { width: 1280, height: 900 } }); const p = await c.newPage();
@@ -157,6 +180,9 @@ function inDays(n) { const d = new Date(); d.setDate(d.getDate() + n); return d.
       await p.waitForTimeout(300); await p.fill('#mfac', '123456'); await p.click('#mfa button[type=submit]'); await p.waitForTimeout(700);
       ok(await p.$eval('#app', (e) => !e.hidden), 'agent panel opens after the 2-step code');
       ok(await p.$eval('#sum', (e) => /Përmbledhja e ditës/.test(e.textContent)), 'daily summary is shown');
+      ok(await p.$eval('#sum', (e) => /Emaila që nuk u dërguan/.test(e.textContent) && /BNVAAA111/.test(e.textContent)), 'summary lists automatic emails that were not sent');
+      await p.click('[data-mres="7"]'); await p.waitForTimeout(300);
+      ok(await p.evaluate(() => (window.__ups || []).some((u) => u[0] === 'notify_track' && u[1].resolved_at)) && await p.$eval('#sum', (e) => !/Emaila që nuk u dërguan/.test(e.textContent)), 'an agent can mark an unsent email as handled');
       await p.click('#tb tr.cl >> nth=0'); await p.waitForTimeout(400);
       const n = await p.evaluate(() => (window.curB ? 0 : document.querySelectorAll('#bdl table.pax tr').length - 1));
       await p.selectOption('#fst', 'paid'); await p.fill('#fpnr', '6XK2PL');
