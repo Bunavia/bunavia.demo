@@ -101,6 +101,7 @@ h2{font-size:clamp(26px,4.5vw,38px);margin-bottom:8px}
 .route{font:700 20px Roboto,system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
 .route small{display:block;font:400 14px Roboto,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--muted)}
 .price{font-weight:600;font-size:18px}
+.price.na{font-weight:500;font-size:14px;color:var(--muted)}
 .price small{display:block;font-weight:400;color:var(--muted);font-size:13px}
 .row a.ask{font-weight:600;color:var(--accent);text-decoration:none;border:1px solid var(--accent);border-radius:8px;padding:8px 14px;white-space:nowrap}
 .row a.ask:hover{background:var(--accent);color:var(--bg)}
@@ -1014,7 +1015,7 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
 <script>
 (function(){
   // Texts for de/fr/sq live in i18n/<lang>.js; only the visitor's language is loaded.
-  var D=window.BV_I18N=window.BV_I18N||{},lang='en',IV='20261212';D.de=D.de||{};D.fr=D.fr||{};D.sq=D.sq||{};
+  var D=window.BV_I18N=window.BV_I18N||{},lang='en',IV='20261212b';D.de=D.de||{};D.fr=D.fr||{};D.sq=D.sq||{};
   function pickLang(){return window.bvPickLang?bvPickLang(['en','de','fr','sq']):'en'} // rules in bv-lang.js
   function loadLang(l,cb){if(l==='en'||(window.BV_I18N_L||{})[l])return cb();var s=document.createElement('script');s.src='i18n/'+l+'.js?v='+IV;s.onload=s.onerror=function(){cb()};document.head.appendChild(s)}
   lang=pickLang();
@@ -1194,6 +1195,7 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
   <div class="wrap">
     <div class="head">
       <div><h2>Popular routes</h2>
+      <p class="sub" id="popsub" hidden></p>
       <p class="sub">Sample fares, shown in your currency for reference. Payment is always taken in euro, so the final amount on your invoice is the EUR price.</p></div>
       <label class="cur">Show prices in <select id="cur" aria-label="Currency"><option>EUR</option><option>CHF</option><option>USD</option><option>GBP</option></select></label>
     </div>
@@ -1417,15 +1419,28 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
     if(tz==='Europe/Zurich'||r==='CH'||r==='LI')return'CHF';
     return'EUR';
   }
+  // Popular routes = the routes most searched on bunavia.com (table popular_routes, refreshed every hour).
+  // A sample fare is shown only where we have one; other routes show no invented price.
+  var POP=null;
+  function loadPop(){var sb=window.__sb;if(!sb)return;
+    try{sb.from('popular_routes').select('a,b,travellers,days').order('rank').then(function(r){if(r&&!r.error&&r.data&&r.data.length>=3){POP=r.data;render()}},function(){})}catch(e){}}
+  document.addEventListener('DOMContentLoaded',loadPop);
   function render(){
-    var c=sel.value,h='';
-    ROUTES.forEach(function(r,i){
+    var c=sel.value,h='',ps=document.getElementById('popsub');
+    if(ps){ps.hidden=!POP;if(POP)ps.textContent=T(POP[0].days>7?'Most searched on BUNAVIA in the last 30 days, updated every hour.':'Most searched on BUNAVIA in the last 7 days, updated every hour.')}
+    var list=POP?POP.map(function(p){var s=ROUTES.filter(function(r){return r.codes.replace(/\s/g,'')===p.a+'–'+p.b})[0];return {p:p,r:s}}):ROUTES.map(function(r){return {r:r}});
+    list.forEach(function(x){var r=x.r,p=x.p,srch=p?' · '+T('searched by {n} travellers').replace('{n}',p.travellers):'';
+      if(!r){var A=cityOf(p.a),B=cityOf(p.b);
+        h+='<div class="row"><div class="route">'+esc(T(A))+' → '+esc(T(B))+'<small>'+p.a+' – '+p.b+srch+'</small></div>'+
+           '<div class="price na">'+T('Price on search')+'</div>'+
+           '<a class="ask" href="#q" data-a="'+p.a+'" data-b="'+p.b+'">'+T('Search')+'</a></div>';return}
       if(fl!=='all'&&String(r.stops)!==fl)return;
+      var cc=r.codes.split(/\s*[\u2013-]\s*/);
       var loc=r.eur*RATES[c],st=(r.al?r.al+' · ':'')+(r.stops?r.stops+' '+T('stop via')+' '+r.via:T('Direct'));
       var tag=r.was?'<span class="tag">-'+Math.round((1-r.eur/r.was)*100)+'%</span>':'';
-      h+='<div class="row"><div class="route">'+T(r.from)+' → '+T(r.to)+tag+'<small>'+r.codes+' · '+st+' · '+r.dur+' · '+T('return, economy')+'</small></div>'+
+      h+='<div class="row"><div class="route">'+T(r.from)+' → '+T(r.to)+tag+'<small>'+r.codes+' · '+st+' · '+r.dur+' · '+T('return, economy')+srch+'</small></div>'+
          '<div class="price">'+T('from')+' '+fmt(loc,c)+(r.was?'<s>'+fmt(r.was*RATES[c],c)+'</s>':'')+'<small>'+T('You pay')+' '+fmt(r.eur,'EUR')+'</small></div>'+
-         '<a class="ask" href="#q" data-i="'+i+'">'+T('Search')+'</a></div>';
+         '<a class="ask" href="#q" data-a="'+cc[0]+'" data-b="'+cc[1]+'">'+T('Search')+'</a></div>';
     });
     if(!h)h='<div class="empty">'+T('No sample fares for this filter. Send us your trip and we will search it.')+'</div>';
     board.innerHTML=h;
@@ -1955,8 +1970,8 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
   });
   board.addEventListener('click',function(e){
     var a=e.target.closest('.ask');if(!a)return;e.preventDefault();
-    var r=ROUTES[a.dataset.i],d=new Date();
-    var cc=(r.codes||'').split(/\s*[\u2013-]\s*/);document.getElementById('from').value=r.from+(cc[0]?' ('+cc[0]+')':'');document.getElementById('to').value=r.to+(cc[1]?' ('+cc[1]+')':'');
+    var A=a.dataset.a,B=a.dataset.b,d=new Date();
+    document.getElementById('from').value=cityOf(A)+' ('+A+')';document.getElementById('to').value=cityOf(B)+' ('+B+')';
     d.setDate(d.getDate()+21);document.getElementById('dep').value=isoL(d);
     d.setDate(d.getDate()+7);document.getElementById('ret').value=isoL(d);
     runSearch();
