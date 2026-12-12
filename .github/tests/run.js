@@ -140,20 +140,26 @@ function inDays(n) { const d = new Date(); d.setDate(d.getDate() + n); return d.
       ok(!errs.length, 'partner page has no script errors ' + errs.join(' | '));
       await c.close();
     }
-    // 2d1. Popular routes come from the most searched routes; no invented prices
+    // 2d1. Popular routes: same format, 4 destinations that change every day; price matches the search
     {
-      const c = await ctx(b, { viewport: { width: 1280, height: 800 } }); const p = await c.newPage(); const errs = [];
-      p.on('pageerror', (e) => { if (!ignore(e.message)) errs.push(e.message); });
-      await c.addInitScript(() => { window.__pop = [{ a: 'PRN', b: 'ZRH', travellers: 10, days: 7 }, { a: 'PRN', b: 'STR', travellers: 4, days: 7 }, { a: 'PRN', b: 'GVA', travellers: 3, days: 7 }]; });
-      await p.goto(BASE + 'index.html'); await p.waitForTimeout(600);
-      const rows = await p.$$eval('#board .row', (r) => r.map((x) => x.textContent));
-      ok(rows.length === 3 && /Zurich/.test(rows[0]) && /searched by 10 travellers/.test(rows[0]) && /from/.test(rows[0]), 'popular routes follow the most searched routes (sample fare kept for Zurich)');
-      ok(/Stuttgart/.test(rows[1]) && /Price on search/.test(rows[1]) && !/€/.test(rows[1]), 'routes without a sample fare show no invented price');
-      ok(await p.$eval('#popsub', (e) => !e.hidden && /last 7 days/.test(e.textContent)), 'popular routes explain where the list comes from');
-      await p.click('#board .row:nth-child(2) a.ask'); await p.waitForTimeout(3500);
-      ok(/STR/.test(await p.$eval('#to', (e) => e.value)) && /PRN/.test(await p.$eval('#from', (e) => e.value)), 'Search on a popular route fills the search form');
-      ok(!errs.length, 'popular routes: no script errors ' + errs.join(' | '));
-      await c.close();
+      const board = async (day) => {
+        const c = await ctx(b, { viewport: { width: 1280, height: 800 } }); const p = await c.newPage(); const errs = [];
+        p.on('pageerror', (e) => { if (!ignore(e.message)) errs.push(e.message); });
+        await p.clock.install({ time: new Date(day + 'T10:00:00') });
+        await p.goto(BASE + 'index.html'); await p.clock.runFor(800);
+        const rows = await p.$$eval('#board .row', (r) => r.map((x) => ({ t: x.querySelector('.route').firstChild.textContent, price: x.querySelector('.price').firstChild.textContent, small: x.querySelector('small').textContent })));
+        return { c, p, rows, errs };
+      };
+      const d1 = await board('2027-01-10'), d1b = await board('2027-01-10'), d2 = await board('2027-01-11');
+      ok(d1.rows.length === 4 && d1.rows.every((r) => /^Prishtina → /.test(r.t) && /€\d/.test(r.price) && /PRN – [A-Z]{3}/.test(r.small) && /return, economy/.test(r.small)), 'popular routes keep the format: 4 routes with airline, duration and price');
+      ok(JSON.stringify(d1.rows) === JSON.stringify(d1b.rows), 'every visitor sees the same 4 routes on the same day');
+      ok(d1.rows.map((r) => r.t).join() !== d2.rows.map((r) => r.t).join(), 'the routes change the next day');
+      const want = d1.rows[0];
+      await d1.p.click('#board .row:first-child a.ask'); await d1.p.clock.runFor(4000);
+      const first = await d1.p.$eval('#rvlist .fc', (e) => e.textContent);
+      ok(first.includes(want.price.replace(/^from\s*/, '').trim()), 'the price on the route is the cheapest price the search shows (' + want.price + ')');
+      ok(!d1.errs.length && !d2.errs.length, 'popular routes: no script errors ' + d1.errs.concat(d2.errs).join(' | '));
+      for (const x of [d1, d1b, d2]) await x.c.close();
     }
     // 2d2. Recent searches show only today's searches and are cleared when a new day starts
     {

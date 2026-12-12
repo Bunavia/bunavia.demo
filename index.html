@@ -101,7 +101,6 @@ h2{font-size:clamp(26px,4.5vw,38px);margin-bottom:8px}
 .route{font:700 20px Roboto,system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
 .route small{display:block;font:400 14px Roboto,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--muted)}
 .price{font-weight:600;font-size:18px}
-.price.na{font-weight:500;font-size:14px;color:var(--muted)}
 .price small{display:block;font-weight:400;color:var(--muted);font-size:13px}
 .row a.ask{font-weight:600;color:var(--accent);text-decoration:none;border:1px solid var(--accent);border-radius:8px;padding:8px 14px;white-space:nowrap}
 .row a.ask:hover{background:var(--accent);color:var(--bg)}
@@ -1015,7 +1014,7 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
 <script>
 (function(){
   // Texts for de/fr/sq live in i18n/<lang>.js; only the visitor's language is loaded.
-  var D=window.BV_I18N=window.BV_I18N||{},lang='en',IV='20261212b';D.de=D.de||{};D.fr=D.fr||{};D.sq=D.sq||{};
+  var D=window.BV_I18N=window.BV_I18N||{},lang='en',IV='20261212c';D.de=D.de||{};D.fr=D.fr||{};D.sq=D.sq||{};
   function pickLang(){return window.bvPickLang?bvPickLang(['en','de','fr','sq']):'en'} // rules in bv-lang.js
   function loadLang(l,cb){if(l==='en'||(window.BV_I18N_L||{})[l])return cb();var s=document.createElement('script');s.src='i18n/'+l+'.js?v='+IV;s.onload=s.onerror=function(){cb()};document.head.appendChild(s)}
   lang=pickLang();
@@ -1195,7 +1194,6 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
   <div class="wrap">
     <div class="head">
       <div><h2>Popular routes</h2>
-      <p class="sub" id="popsub" hidden></p>
       <p class="sub">Sample fares, shown in your currency for reference. Payment is always taken in euro, so the final amount on your invoice is the EUR price.</p></div>
       <label class="cur">Show prices in <select id="cur" aria-label="Currency"><option>EUR</option><option>CHF</option><option>USD</option><option>GBP</option></select></label>
     </div>
@@ -1402,12 +1400,29 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
   var RATES={EUR:1,CHF:0.92,USD:1.09,GBP:0.84},RATE_DATE='';
   // SAMPLE DATA. With the real API, build this list from the search response:
   // one entry per offer, stops = segments.length - 1, via = connection airport, dur = total travel time, eur = total price in EUR.
-  var ROUTES=[
-    {from:"Prishtina",to:"Zurich",codes:"PRN – ZRH",al:"Edelweiss (WK)",stops:0,via:"",dur:"2h 10m",eur:189,was:219},
-    {from:"Prishtina",to:"Munich",codes:"PRN – MUC",al:"Lufthansa (LH)",stops:0,via:"",dur:"1h 55m",eur:159,was:0},
-    {from:"Prishtina",to:"Istanbul",codes:"PRN – IST",al:"Turkish Airlines (TK)",stops:0,via:"",dur:"1h 50m",eur:129,was:0},
-    {from:"Prishtina",to:"Dubai",codes:"PRN – DXB",al:"Turkish Airlines (TK)",stops:1,via:"Istanbul",dur:"7h 40m",eur:389,was:459}
-  ];
+  // Popular routes: 4 destinations from Prishtina that change every day (the same 4 for every visitor that day).
+  // Airline, stops, duration and price come from the site's own search for that route, return trip in 3 weeks,
+  // so the price shown here is the price the visitor sees after pressing Search.
+  var POOL=['ZRH','MUC','IST','DXB','GVA','BSL','STR','DUS','VIE','FRA','CGN','HAM','BER','LHR','BRU','ATH'];
+  var ROUTES=[],RDAY='';
+  function pickRoutes(){
+    var now=new Date(),today=isoL(now);if(RDAY===today)return;if(typeof CX==='undefined'||!window.__airports)return;
+    // 16 destinations, shuffled once every 4 days and shown 4 per day: different routes every day, all of them in 4 days.
+    var n=Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/864e5),blk=Math.floor(n/4),sd=hash('bv'+blk)||7,sh=POOL.slice();
+    for(var k=sh.length-1;k>0;k--){sd=(sd*1103515245+12345)&0x7fffffff;var j=sd%(k+1),t=sh[k];sh[k]=sh[j];sh[j]=t}
+    var off=(n%4)*4,list=sh.slice(off).concat(sh.slice(0,off)),dep=new Date(now),ret;
+    dep.setDate(dep.getDate()+21);ret=new Date(dep);ret.setDate(ret.getDate()+7);
+    ROUTES=[];
+    for(var i=0;i<list.length&&ROUTES.length<4;i++){
+      var b=list[i],p={a:'Prishtina (PRN)',b:cityOf(b)+' ('+b+')',trip:'Return',cabin:'Economy',dep:isoL(dep),ret:isoL(ret),legs:[],stops:0};
+      var o=null;try{o=gen(p,p.dep)[0]}catch(e){}
+      if(!o)continue;
+      ROUTES.push({from:'Prishtina',to:cityOf(b),codes:'PRN – '+b,al:(AL[o.al[0]]||o.al[0])+' ('+o.al[0]+')',stops:o.stops,via:o.via,dur:o.dur,eur:Math.round(o.eur),was:0});
+    }
+    if(ROUTES.length)RDAY=today;
+  }
+  document.addEventListener('DOMContentLoaded',function(){render()});
+  setInterval(function(){if(RDAY&&RDAY!==isoL(new Date()))render()},6e5); // a page left open past midnight gets the new day's routes
   var fl='all';
   var sel=document.getElementById('cur'),board=document.getElementById('board'),rn=document.getElementById('rn');
   function fmt(v,c){try{return new Intl.NumberFormat(undefined,{style:'currency',currency:c,maximumFractionDigits:0}).format(v)}catch(e){return c+' '+Math.round(v)}}
@@ -1419,30 +1434,17 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
     if(tz==='Europe/Zurich'||r==='CH'||r==='LI')return'CHF';
     return'EUR';
   }
-  // Popular routes = the routes most searched on bunavia.com (table popular_routes, refreshed every hour).
-  // A sample fare is shown only where we have one; other routes show no invented price.
-  var POP=null;
-  function loadPop(){var sb=window.__sb;if(!sb)return;
-    try{sb.from('popular_routes').select('a,b,travellers,days').order('rank').then(function(r){if(r&&!r.error&&r.data&&r.data.length>=3){POP=r.data;render()}},function(){})}catch(e){}}
-  document.addEventListener('DOMContentLoaded',loadPop);
   function render(){
-    var c=sel.value,h='',ps=document.getElementById('popsub');
-    if(ps){ps.hidden=!POP;if(POP)ps.textContent=T(POP[0].days>7?'Most searched on BUNAVIA in the last 30 days, updated every hour.':'Most searched on BUNAVIA in the last 7 days, updated every hour.')}
-    var list=POP?POP.map(function(p){var s=ROUTES.filter(function(r){return r.codes.replace(/\s/g,'')===p.a+'–'+p.b})[0];return {p:p,r:s}}):ROUTES.map(function(r){return {r:r}});
-    list.forEach(function(x){var r=x.r,p=x.p,srch=p?' · '+T('searched by {n} travellers').replace('{n}',p.travellers):'';
-      if(!r){var A=cityOf(p.a),B=cityOf(p.b);
-        h+='<div class="row"><div class="route">'+esc(T(A))+' → '+esc(T(B))+'<small>'+p.a+' – '+p.b+srch+'</small></div>'+
-           '<div class="price na">'+T('Price on search')+'</div>'+
-           '<a class="ask" href="#q" data-a="'+p.a+'" data-b="'+p.b+'">'+T('Search')+'</a></div>';return}
+    var c=sel.value,h='';pickRoutes();
+    ROUTES.forEach(function(r,i){
       if(fl!=='all'&&String(r.stops)!==fl)return;
-      var cc=r.codes.split(/\s*[\u2013-]\s*/);
       var loc=r.eur*RATES[c],st=(r.al?r.al+' · ':'')+(r.stops?r.stops+' '+T('stop via')+' '+r.via:T('Direct'));
       var tag=r.was?'<span class="tag">-'+Math.round((1-r.eur/r.was)*100)+'%</span>':'';
-      h+='<div class="row"><div class="route">'+T(r.from)+' → '+T(r.to)+tag+'<small>'+r.codes+' · '+st+' · '+r.dur+' · '+T('return, economy')+srch+'</small></div>'+
+      h+='<div class="row"><div class="route">'+T(r.from)+' → '+T(r.to)+tag+'<small>'+r.codes+' · '+st+' · '+r.dur+' · '+T('return, economy')+'</small></div>'+
          '<div class="price">'+T('from')+' '+fmt(loc,c)+(r.was?'<s>'+fmt(r.was*RATES[c],c)+'</s>':'')+'<small>'+T('You pay')+' '+fmt(r.eur,'EUR')+'</small></div>'+
-         '<a class="ask" href="#q" data-a="'+cc[0]+'" data-b="'+cc[1]+'">'+T('Search')+'</a></div>';
+         '<a class="ask" href="#q" data-i="'+i+'">'+T('Search')+'</a></div>';
     });
-    if(!h)h='<div class="empty">'+T('No sample fares for this filter. Send us your trip and we will search it.')+'</div>';
+    if(!h&&RDAY)h='<div class="empty">'+T('No sample fares for this filter. Send us your trip and we will search it.')+'</div>';
     board.innerHTML=h;
     rn.textContent=c==='EUR'?T('All prices in euro.'):(RATE_DATE?T('Exchange rate of')+' '+RATE_DATE.split('-').reverse().join('.')+': 1 EUR = '+Number(RATES[c]).toFixed(4)+' '+c+'. '+T('Converted prices are approximate. Payment and invoice are in EUR.'):T('Approximate conversion at 1 EUR =')+' '+RATES[c]+' '+c+'. '+T('Payment and invoice are in EUR.'));
   }
@@ -1970,8 +1972,8 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
   });
   board.addEventListener('click',function(e){
     var a=e.target.closest('.ask');if(!a)return;e.preventDefault();
-    var A=a.dataset.a,B=a.dataset.b,d=new Date();
-    document.getElementById('from').value=cityOf(A)+' ('+A+')';document.getElementById('to').value=cityOf(B)+' ('+B+')';
+    var r=ROUTES[a.dataset.i],d=new Date();
+    var cc=(r.codes||'').split(/\s*[\u2013-]\s*/);document.getElementById('from').value=r.from+(cc[0]?' ('+cc[0]+')':'');document.getElementById('to').value=r.to+(cc[1]?' ('+cc[1]+')':'');
     d.setDate(d.getDate()+21);document.getElementById('dep').value=isoL(d);
     d.setDate(d.getDate()+7);document.getElementById('ret').value=isoL(d);
     runSearch();

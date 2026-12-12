@@ -12,7 +12,7 @@ window.supabase={createClient:function(){
       if(fn==='request_change')return P({data:'ok',error:null});
       var r=rows().filter(function(b){return b.reference===a.p_reference&&b.passengers.some(function(x){return x.last.toLowerCase()===a.p_last_name.toLowerCase()})});
       return P({data:r.map(function(b){return {reference:b.reference,status:b.status,trip:b.trip,total_eur:b.total_eur}}),error:null})},
-    from:function(t){var F=[];var chain={select:function(){return chain},eq:function(k,v){F.push([k,v]);return chain},order:function(){return chain},then:function(res,rej){return P({data:t==='popular_routes'&&window.__pop?window.__pop:[],error:null}).then(res,rej)},limit:function(){var d=t==='booking_requests'&&window.__bkRows?window.__bkRows.filter(function(r){return F.every(function(x){return r[x[0]]===x[1]})}):[];return P({data:d})},
+    from:function(t){var F=[];var chain={select:function(){return chain},eq:function(k,v){F.push([k,v]);return chain},order:function(){return chain},then:function(res,rej){return P({data:[],error:null}).then(res,rej)},limit:function(){var d=t==='booking_requests'&&window.__bkRows?window.__bkRows.filter(function(r){return F.every(function(x){return r[x[0]]===x[1]})}):[];return P({data:d})},
         maybeSingle:function(){return P({data:t==='site_settings'&&window.__rl?{value:window.__rl}:{}})},update:function(){return {eq:function(){return P({error:null})}}},
         insert:function(o){window.__calls.push(['insert',t,JSON.stringify(o)]);if(t==='newsletter_signups'&&window.__dupe)return P({error:{code:'23505'}});return P({error:null})}};return chain}};
 }};
