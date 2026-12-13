@@ -152,6 +152,9 @@ function inDays(n) { const d = new Date(); d.setDate(d.getDate() + n); return d.
       ok(await reg.isVisible(), `menu shows Register (${vp.width}px)`);
       await reg.click(); await p.waitForTimeout(300);
       ok(await p.$eval('#pr', (e) => !e.hidden), `Register in the menu opens the registration form (${vp.width}px)`);
+      ok(await p.$$eval('#dtabs [data-p]', (x) => x.map((e) => e.dataset.p).join()) === 'login,register', `the account window has only Log in and Register tabs (${vp.width}px)`);
+      await p.keyboard.press('Escape'); await p.waitForTimeout(200);
+      if (vp.width > 800) { await p.click('.nl-manage'); await p.waitForTimeout(300); ok(await p.$eval('#pm', (e) => !e.hidden) && await p.$eval('#dtabs', (e) => e.hidden), 'Manage booking in the header opens its own form, without the tabs'); }
       await c.close();
     }
     // 2c2. Before the launch: a search opens the "online booking opens soon" window, with no prices or booking

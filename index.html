@@ -2078,7 +2078,7 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
 <script>document.getElementById('flogo').src=document.querySelector('.brand img').src;</script>
 <dialog id="acct" aria-label="Customer account" tabindex="-1">
   <button type="button" class="dx" id="dx" aria-label="Close">&times;</button>
-  <div class="dtabs" id="dtabs"><button type="button" class="chip" data-p="login" aria-pressed="true">Log in</button><button type="button" class="chip" data-p="register" aria-pressed="false">Register</button><button type="button" class="chip" data-p="manage" aria-pressed="false">Manage booking</button></div>
+  <div class="dtabs" id="dtabs"><button type="button" class="chip" data-p="login" aria-pressed="true">Log in</button><button type="button" class="chip" data-p="register" aria-pressed="false">Register</button></div>
   <form id="pl"><h2>Welcome back</h2>
     <label class="f">Email<input id="lemail" type="email" required autocomplete="email"></label>
     <label class="f">Password<input id="lpw" type="password" required autocomplete="current-password"></label>
@@ -2164,7 +2164,7 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
     var toBk=p==='mybk';if(toBk)p=user?'account':'login';
     if(user&&(p==='login'||p==='register'))p='account';
     Object.keys(PANELS).forEach(function(k){$(PANELS[k]).hidden=(k!==p)});
-    $('dtabs').hidden=!(p==='login'||p==='register'||p==='manage');
+    $('dtabs').hidden=!(p==='login'||p==='register'); // Manage booking has its own link in the header
     d.querySelectorAll('.chip[data-p]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.p===p))});
     say('');
     if(p==='account')loadProfile();
