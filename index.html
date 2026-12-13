@@ -1641,7 +1641,8 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
   window.__preLaunch=preLaunch;
   function soon(p){
     var d=document.getElementById('soond');if(!d)return;
-    var route='';try{route=(p.trip==='Multi-city'?code(p.a)+' → '+code(p.b):cnm(p.a)+' → '+cnm(p.b))+(p.dep?' · '+(p.trip==='Return'&&p.ret?fd(p.dep)+' – '+fd(p.ret):fd(p.dep)):'')}catch(e){}
+    function nmx(v){var r='';try{if(apc(v))r=p.trip==='Multi-city'?code(v):cnm(v)}catch(e){}return r||String(v||'').trim()}
+    var route=nmx(p.a)+' → '+nmx(p.b);try{if(p.dep)route+=' · '+(p.trip==='Return'&&p.ret?fd(p.dep)+' – '+fd(p.ret):fd(p.dep))}catch(e){}
     document.getElementById('sonsub').textContent=route;document.getElementById('sonmsg').textContent='';
     try{var u=window.__user&&window.__user.email;if(u&&!document.getElementById('sonemail').value)document.getElementById('sonemail').value=u}catch(e){}
     document.getElementById('sonreg').hidden=!!window.__user;
@@ -2736,8 +2737,9 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
     else if(fd0.value<isoL()){bad=fd0;fd0.setCustomValidity(T('The departure date cannot be in the past.'))}
     else if(trip0==='Return'&&!fr0.value){bad=fr0;fr0.setCustomValidity(T('Please choose a return date.'))}
     if(!bad&&trip0==='Multi-city')form.querySelectorAll('.legrow input').forEach(function(x){if(!bad&&!x.disabled&&!x.value.trim()){bad=x;x.setCustomValidity(T('Please complete every flight.'))}else if(!bad&&x.type==='date'&&x.value&&x.value<isoL()){bad=x;x.setCustomValidity(T('The departure date cannot be in the past.'))}});
+    var pre0=window.__preLaunch&&window.__preLaunch(); // before the launch every search opens the "coming soon" window
     form.querySelectorAll('[data-ac]').forEach(function(inp){
-      if(inp.disabled||bad)return;
+      if(inp.disabled||bad||pre0)return;
       if(!resolve(inp)){bad=inp;inp.classList.add('acbad');inp.setCustomValidity(T('Please choose an airport from the list.'))}
     });
     var a=document.getElementById('from'),b=document.getElementById('to');
@@ -2746,7 +2748,7 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
     if(!bad&&trip==='Return'&&ret.value&&dep.value&&ret.value<dep.value){bad=ret;ret.setCustomValidity(T('The return date must be on or after the departure date.'))}
     // No (direct) flights on the chosen day: stop here instead of showing an empty result page
     var flex0=document.getElementById('flex'),dir0=document.getElementById('direct');
-    if(!bad&&trip!=='Multi-city'&&window.__calFare&&!(flex0&&flex0.checked)&&(window.BV_CONFIG||{}).calendarPrices!==false){
+    if(!bad&&!pre0&&trip!=='Multi-city'&&window.__calFare&&!(flex0&&flex0.checked)&&(window.BV_CONFIG||{}).calendarPrices!==false){
       var nm0=T(dir0&&dir0.checked?'There are no direct flights on this date. Choose a day with a price in the calendar, or turn off "Direct flights only".':'There are no flights on this date. Please choose another day.');
       if(dep.value&&window.__calFare(dep.value,false)===null){bad=dep;dep.setCustomValidity(nm0)}
       else if(trip==='Return'&&ret.value&&window.__calFare(ret.value,true)===null){bad=ret;ret.setCustomValidity(nm0)}

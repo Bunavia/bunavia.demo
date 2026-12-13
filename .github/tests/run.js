@@ -187,6 +187,13 @@ function inDays(n) { const d = new Date(); d.setDate(d.getDate() + n); return d.
         ok(await p.$eval('#soond', (d) => !d.open) && await p.$eval('#pr', (e) => !e.hidden), '"Create a free account" opens the registration form');
         await p.goto(BASE + 'index.html?from=Prishtina%20(PRN)&to=Munich%20(MUC)&dep=' + inDays(30) + '&trip=One-way'); await p.waitForTimeout(800);
         ok(await p.$eval('#soond', (d) => d.open) && !/from=/.test(p.url()), 'a shared search link also opens the window');
+        for (const [to, label] of [['Tuzla (TZL)', 'a route with no flights on that date'], ['Narnia', 'a place that is not in the airport list']]) {
+          await p.$eval('#soond', (d) => d.close()); await p.goto(BASE + 'index.html'); await p.waitForTimeout(300);
+          await p.click('#tripOne').catch(() => {}); await p.$eval('input[name=trip][value="One-way"]', (e) => { e.checked = true; e.dispatchEvent(new Event('change', { bubbles: true })); });
+          await p.fill('#from', 'Prishtina (PRN)'); await p.fill('#to', to); await p.$eval('#dep', (e, v) => { e.value = v; }, inDays(20));
+          await p.$eval('#q', (f) => f.requestSubmit()); await p.waitForTimeout(600);
+          ok(await p.$eval('#soond', (d) => d.open) && await p.$eval('#qerr', (e) => e.hidden) && (await p.$eval('#sonsub', (e) => e.textContent)).includes(to.replace(/ \(.*/, '')), 'the window also opens for ' + label);
+        }
       }
       ok(!errs.length, `${lang}: no script errors ` + errs.join(' | '));
       await c.close();
