@@ -445,7 +445,7 @@ section h2{font-weight:700}
 .pchip{background:#fff;color:#0F1C2E;font:700 13px Roboto,system-ui,sans-serif;border-radius:6px;padding:5px 10px}
 @media(max-width:520px){.rg3{grid-template-columns:1fr 1fr}.ck-h h2{font-size:19px}#chkf{padding:18px}.ck-h{margin:-18px -18px 0;padding:14px 18px 10px;top:-18px}}
 
-/* Official logo files go in the "img" folder on GitHub: visa, mastercard, apple-pay, google-pay, iata (.svg or .png) */
+/* Official logo files go in the "img" folder on GitHub: visa, mastercard, iata (.svg or .png) */
 .pm{grid-template-columns:22px 40px 1fr auto}
 .pml{display:flex;gap:6px;align-items:center}
 .lg img,.pchip img{display:block;height:24px;width:auto}
@@ -971,7 +971,7 @@ window.BV_CONFIG={
   },
   // AI assistant in the help menu (needs the bunavia-assistant function in Supabase). false hides it.
   assistant: true,
-  // Online card payment (card, Apple Pay, Google Pay on the bank's payment page). While false, every screen tells the
+  // Online card payment (Visa, Mastercard on the bank's payment page). While false, every screen tells the
   // customer the same thing: send the request (nothing is charged), an agent confirms, then the customer pays, then the ticket.
   onlinePayment: false,
   // Extra payment methods. Leave iban empty until the bank account is ready: then the customer
@@ -1019,7 +1019,7 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
 <script>
 (function(){
   // Texts for de/fr/sq live in i18n/<lang>.js; only the visitor's language is loaded.
-  var D=window.BV_I18N=window.BV_I18N||{},lang='en',IV='20261213';D.de=D.de||{};D.fr=D.fr||{};D.sq=D.sq||{};
+  var D=window.BV_I18N=window.BV_I18N||{},lang='en',IV='20261213b';D.de=D.de||{};D.fr=D.fr||{};D.sq=D.sq||{};
   function pickLang(){return window.bvPickLang?bvPickLang(['en','de','fr','sq']):'en'} // rules in bv-lang.js
   function loadLang(l,cb){if(l==='en'||(window.BV_I18N_L||{})[l])return cb();var s=document.createElement('script');s.src='i18n/'+l+'.js?v='+IV;s.onload=s.onerror=function(){cb()};document.head.appendChild(s)}
   lang=pickLang();
@@ -1341,7 +1341,7 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
     <details><summary>How do I travel with children and babies?</summary><ul class="faq-l"><li><b>Infants (0–23 months):</b> Travel on an adult’s lap, one infant per adult, and must not turn 2 before the end of the trip. Infant fares and baggage allowances depend on the airline.</li><li><b>Children (2–11 years):</b> Need their own seat and pay the airline’s child fare.</li><li><b>Documents, strollers and car seats:</b> Every infant and child needs their own valid travel document (passport, or ID card where accepted). The rules for strollers and car seats depend on the airline that operates the flight.</li></ul></details>
     <details><summary>Can I travel with my pet?</summary><p>It depends on the airline, the animal and the route, and places for pets are limited. Contact us before you book so that we can check it with the airline and add your pet to the booking.</p></details>
     <details><summary>When and how do I check in?</summary><p>Online check-in usually opens 24 to 48 hours before departure on the airline’s website. Use the airline booking code from your e-ticket. We also email you a reminder the day before your flight.</p></details>
-    <details><summary>Which payment methods can I use?</summary><p>Card (Visa, Mastercard), Apple Pay, Google Pay, bank transfer in euro, or payment at our office in Prishtina. Online card payment is being set up: until then an agent contacts you to complete the payment. The ticket is issued after payment.</p></details>
+    <details><summary>Which payment methods can I use?</summary><p>Card (Visa, Mastercard), bank transfer in euro, or payment at our office in Prishtina. Online card payment is being set up: until then an agent contacts you to complete the payment. The ticket is issued after payment.</p></details>
   </div>
 </section>
 
@@ -2861,8 +2861,6 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
       <h3>Payment method</h3>
       <div class="paym" role="radiogroup">
         <label class="pm"><input type="radio" name="pay" value="card" checked><span class="pmi"><svg width="26" height="20" viewBox="0 0 26 20" fill="none" aria-hidden="true"><rect x="1" y="1" width="24" height="18" rx="3" stroke="currentColor" stroke-width="1.8"/><path d="M1 6.5h24" stroke="currentColor" stroke-width="3"/><path d="M5 14h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><span class="pmt"><b>Card</b><small>Visa · Mastercard</small></span><span class="pml"><span class="lg" data-logo="visa"><img alt="Visa" hidden><span class="lgt">Visa</span></span><span class="lg" data-logo="mastercard"><img alt="Mastercard" hidden><span class="lgt">Mastercard</span></span></span></label>
-        <label class="pm"><input type="radio" name="pay" value="apple_pay"><span class="pmi"><svg width="20" height="24" viewBox="0 0 20 24" fill="none" aria-hidden="true"><rect x="3" y="1" width="14" height="22" rx="3" stroke="currentColor" stroke-width="1.8"/><path d="M8 19.5h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><span class="pmt"><b>Apple Pay</b><small>iPhone · iPad · Mac</small></span><span class="pml"><span class="lg" data-logo="apple-pay"><img alt="Apple Pay" hidden><span class="lgt">Apple Pay</span></span></span></label>
-        <label class="pm"><input type="radio" name="pay" value="google_pay"><span class="pmi"><svg width="20" height="24" viewBox="0 0 20 24" fill="none" aria-hidden="true"><rect x="3" y="1" width="14" height="22" rx="3" stroke="currentColor" stroke-width="1.8"/><path d="M8 19.5h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><span class="pmt"><b>Google Pay</b><small>Android · Chrome</small></span><span class="pml"><span class="lg" data-logo="google-pay"><img alt="Google Pay" hidden><span class="lgt">Google Pay</span></span></span></label>
         <label class="pm" id="pmbank" hidden><input type="radio" name="pay" value="bank_transfer"><span class="pmi"><svg width="24" height="22" viewBox="0 0 24 22" fill="none" aria-hidden="true"><path d="M2 8 12 2l10 6" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M4 9v8M9 9v8M15 9v8M20 9v8M2 20h20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><span class="pmt"><b>Bank transfer</b><small>Transfer in euro (EUR)</small></span></label>
         <label class="pm" id="pmoffice" hidden><input type="radio" name="pay" value="office"><span class="pmi"><svg width="22" height="24" viewBox="0 0 22 24" fill="none" aria-hidden="true"><path d="M11 22s7-7.2 7-12.5a7 7 0 1 0-14 0C4 14.8 11 22 11 22z" stroke="currentColor" stroke-width="1.8"/><circle cx="11" cy="9.5" r="2.5" stroke="currentColor" stroke-width="1.8"/></svg></span><span class="pmt"><b>Pay at our office</b><small>Hysni Gashi 73, Prishtina</small></span></label>
       </div>
