@@ -300,6 +300,7 @@ header .wrap>nav{position:relative;z-index:100}
 .mark img,.mark svg{pointer-events:none}
 
 .m-only{display:none!important}
+.menu .m-reg{font-weight:700;color:#1D6FD8} /* Register is in the menu on every screen size (shown only when logged out) */
 @media(max-width:640px){
   .nav-links>.btn[data-open]{display:none}
   .menu .m-only{display:block!important;font-weight:700;color:#1D6FD8}
@@ -1063,7 +1064,7 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
       <div class="nav-links"><a class="nl-manage" href="#" data-open="manage">Manage booking</a><div class="loc"><button type="button" class="locb" id="locb" aria-expanded="false" aria-controls="locp" aria-label="Language and currency">EN · €</button><div class="locp" id="locp" hidden><label>Language<select id="lang"><option value="en">English</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="sq">Shqip</option></select></label><label>Currency<select id="curTop"><option value="EUR">EUR (€)</option><option value="CHF">CHF</option><option value="USD">USD ($)</option><option value="GBP">GBP (£)</option></select></label></div></div><a class="btn" href="#" data-open="login">Log in</a><button type="button" class="burger" id="burger" aria-label="Menu" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button></div>
       <div class="menu" id="menu" hidden>
         <a href="#" data-open="login" class="m-only">Log in</a>
-        <a href="#" data-open="register" class="m-only">Register</a>
+        <a href="#" data-open="register" class="m-reg">Register</a>
         <a href="#" data-open="mybk" class="gone" id="mmybk">My bookings</a>
         <a href="#how">How it works</a>
         <a href="#agencies">For agencies</a>

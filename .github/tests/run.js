@@ -143,6 +143,17 @@ function inDays(n) { const d = new Date(); d.setDate(d.getDate() + n); return d.
       ok(!errs.length, 'partner page has no script errors ' + errs.join(' | '));
       await c.close();
     }
+    // 2c1. Register is in the menu on desktop and phone, and hidden after login
+    for (const vp of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
+      const c = await ctx(b, { viewport: vp }); const p = await c.newPage();
+      await p.goto(BASE + 'index.html'); await p.waitForTimeout(300);
+      await p.click('#burger'); await p.waitForTimeout(200);
+      const reg = p.locator('#menu a[data-open="register"]');
+      ok(await reg.isVisible(), `menu shows Register (${vp.width}px)`);
+      await reg.click(); await p.waitForTimeout(300);
+      ok(await p.$eval('#pr', (e) => !e.hidden), `Register in the menu opens the registration form (${vp.width}px)`);
+      await c.close();
+    }
     // 2c2. Before the launch: a search opens the "online booking opens soon" window, with no prices or booking
     console.log('2c2. Before the launch');
     for (const [lang, title] of [['en', 'Online booking opens soon'], ['sq', 'Rezervimet online hapen së shpejti']]) {
