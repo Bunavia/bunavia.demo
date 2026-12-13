@@ -743,6 +743,10 @@ dialog.bx form{padding:0 16px 16px;display:grid;gap:12px}
 .bx-p{margin:0;color:#33475C}.bx-note{margin:0;padding:8px 16px 16px;color:#4C5E73;font-size:13px}
 dialog.bx .f input{font:400 16px Roboto,system-ui,sans-serif;padding:10px 12px;border:1.5px solid #B9C7D8;border-radius:8px;background:#fff;color:#0F1C2E;width:100%}
 .agree2{display:grid;grid-template-columns:20px 1fr;gap:10px;align-items:start;font-size:14px;line-height:1.5}.agree2 input{margin-top:3px}.agree2 a{color:#1D6FD8}
+.son{padding:4px 16px 18px;display:flex;flex-direction:column;gap:12px}.son .btn{width:100%;justify-content:center;text-align:center}
+.son-b{display:inline-block;margin-bottom:6px;padding:3px 10px;border:1.5px solid #E0A21B;border-radius:999px;color:#8A5A00;font:700 12px/1.4 inherit;letter-spacing:.06em}
+.son-f,.son-c{border-top:1px solid #E3E9F1;padding-top:12px;display:flex;flex-direction:column;gap:10px}.son-h{margin:0;font-weight:700;color:#0F1C2E}
+.son-n{background:#fff!important;color:#1D6FD8!important;border:1.5px solid #1D6FD8!important}dialog.bx form.son-f{padding:12px 0 0}.son-ca{display:flex;gap:8px}.son-ca .btn{flex:1;white-space:nowrap;padding-left:8px;padding-right:8px}.son-w{background:#1F7A4D!important}.son-t{background:#0B1730!important}
 .bx-msg{margin:0;font-weight:600}.bx-msg:empty{display:none}.bx-msg.err{color:#B42318}.bx-msg.ok{color:#1F7A4D}
 .bx-ol{margin:0 16px 18px;padding-left:20px;line-height:1.6}#inios>p,#inoth>p{padding:0 16px}#inoth>p{padding-bottom:18px}
 .kbd{display:inline-block;border:1px solid #C9D4E2;border-radius:6px;padding:0 6px;font-size:13px}
@@ -1014,7 +1018,7 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
 <script>
 (function(){
   // Texts for de/fr/sq live in i18n/<lang>.js; only the visitor's language is loaded.
-  var D=window.BV_I18N=window.BV_I18N||{},lang='en',IV='20261212c';D.de=D.de||{};D.fr=D.fr||{};D.sq=D.sq||{};
+  var D=window.BV_I18N=window.BV_I18N||{},lang='en',IV='20261213';D.de=D.de||{};D.fr=D.fr||{};D.sq=D.sq||{};
   function pickLang(){return window.bvPickLang?bvPickLang(['en','de','fr','sq']):'en'} // rules in bv-lang.js
   function loadLang(l,cb){if(l==='en'||(window.BV_I18N_L||{})[l])return cb();var s=document.createElement('script');s.src='i18n/'+l+'.js?v='+IV;s.onload=s.onerror=function(){cb()};document.head.appendChild(s)}
   lang=pickLang();
@@ -1629,7 +1633,22 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
   }
   function qs(p){var n=window.__paxN?window.__paxN():{a:1,c:0,i:0};
     return new URLSearchParams({from:p.a,to:p.b,dep:p.dep,ret:p.trip==='Return'?p.ret:'',trip:p.trip,ad:n.a,ch:n.c,inf:n.i,cabin:p.cabin,direct:p.stops?1:0,flex:p.flex?1:0,near:p.near?1:0}).toString()}
+  // Before the launch, a search does not show prices or booking: it opens the "Online booking opens soon" window.
+  // Set PRELAUNCH to false on launch day. Team members can still test with bunavia.com/?preview=1 (kept for that browser tab).
+  var PRELAUNCH=true;
+  function preLaunch(){if(!PRELAUNCH)return false;try{if(/[?&]preview=1(&|$)/.test(location.search))sessionStorage.setItem('bv_preview','1');return sessionStorage.getItem('bv_preview')!=='1'}catch(e){return true}}
+  window.__preLaunch=preLaunch;
+  function soon(p){
+    var d=document.getElementById('soond');if(!d)return;
+    var route='';try{route=(p.trip==='Multi-city'?code(p.a)+' → '+code(p.b):cnm(p.a)+' → '+cnm(p.b))+(p.dep?' · '+(p.trip==='Return'&&p.ret?fd(p.dep)+' – '+fd(p.ret):fd(p.dep)):'')}catch(e){}
+    document.getElementById('sonsub').textContent=route;document.getElementById('sonmsg').textContent='';
+    try{var u=window.__user&&window.__user.email;if(u&&!document.getElementById('sonemail').value)document.getElementById('sonemail').value=u}catch(e){}
+    document.getElementById('sonreg').hidden=!!window.__user;
+    try{window.bvTrack&&window.bvTrack('prelaunch',{from:code(p.a),to:code(p.b)})}catch(e){}
+    if(!d.open)d.showModal();
+  }
   function doSearch(p,how){
+    if(preLaunch()){stopLoading();if(how!=='none')soon(p);try{if(/[?&](from|fl)=/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}return}
     last={p:p,o:[]};all=p.near&&p.trip!=='Multi-city'?genNear(p,p.dep):gen(p,p.dep);sortBy='price';
     filt={stops:{0:true,1:!p.stops},al:{},time:{m:true,a:true,e:true},max:all.length?Math.max.apply(null,all.map(function(o){return o.eur})):0};
     all.forEach(function(o){filt.al[o.al[0]]=true});
@@ -2170,6 +2189,7 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
   function offline(){say(T('Accounts are temporarily unavailable. Please try again later or contact us at info@bunavia.com.'),'err')}
 
   function updateButtons(){
+    window.__user=user||null;
     // First name for personal greetings (e.g. the search loader)
     var md=user&&user.user_metadata||{};window.BV_FIRST=user?(String(md.first_name||'').trim()||window.BV_FIRST||''):'';
     if(user&&sb&&updateButtons.uid!==user.id){updateButtons.uid=user.id;var uid=user.id;sb.from('profiles').select('first_name').eq('id',uid).maybeSingle().then(function(r){var f=r&&r.data&&String(r.data.first_name||'').trim();if(f&&user&&user.id===uid)window.BV_FIRST=f}).catch(function(){})}
@@ -2749,6 +2769,22 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
   <div class="cal-leg"><span><i class="lo"></i>Cheapest</span><span><i class="mi"></i>Average</span><span><i class="hi"></i>Expensive</span></div>
   <p class="bx-note">Lowest price per passenger. Sample prices until live fares are connected.</p>
 </dialog>
+<dialog id="soond" class="bx" aria-labelledby="sont">
+  <div class="bx-h"><div><span class="son-b">LIVE SOON</span><h2 id="sont">Online booking opens soon</h2><p class="bx-sub" id="sonsub"></p></div><button type="button" class="chip" data-x>Close</button></div>
+  <div class="son">
+    <p class="bx-p">BUNAVIA is getting ready to launch online booking. Create your free account now, so you are ready to book as soon as we go live.</p>
+    <button type="button" class="btn go2" id="sonreg">Create a free account</button>
+    <form id="sonf" class="son-f" novalidate>
+      <p class="son-h">Or hear first when we launch</p>
+      <label class="f">Email<input id="sonemail" type="email" required autocomplete="email" maxlength="254"></label>
+      <label class="agree2"><input type="checkbox" id="sonok" required><span>I agree that BUNAVIA emails me news and offers. I can unsubscribe at any time. See the <a href="legal.html#privacy">privacy policy</a>.</span></label>
+      <button class="btn son-n" type="submit">Notify me</button>
+      <p class="bx-msg" id="sonmsg" role="status" aria-live="polite"></p>
+    </form>
+    <div class="son-c"><p class="son-h">Need a ticket now? Our team books it for you.</p>
+      <div class="son-ca"><a class="btn son-w" href="https://wa.me/38346100031" target="_blank" rel="noopener">WhatsApp</a><a class="btn son-t" href="tel:+38346100031">+383 46 100 031</a></div></div>
+  </div>
+</dialog>
 <dialog id="alertd" class="bx" aria-labelledby="alt">
   <div class="bx-h"><div><h2 id="alt">Price alert</h2><p class="bx-sub" id="alsub"></p></div><button type="button" class="chip" data-x>Close</button></div>
   <form id="alf" novalidate>
@@ -2969,7 +3005,7 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
   $('ckdrx').addEventListener('click',function(){dClear();if(ctx)open(ctx)});
   // Home page: "Continue your booking" when a draft exists and the flight date has not passed
   function resBar(){
-    var b=$('ckres'),x=dGet();if(!b)return;
+    var b=$('ckres'),x=dGet();if(!b)return;if(window.__preLaunch&&window.__preLaunch()){b.hidden=true;return}
     var ok=x&&x.q&&/[?&]from=/.test(x.q)&&x.fl&&x.dep>=isoL();b.hidden=!ok;if(!ok)return;
     $('ckresl').textContent=x.route+(x.when?' · '+x.when:'');
   }
@@ -3365,6 +3401,24 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
   function $(i){return document.getElementById(i)}
   function T(x){return window.T?window.T(x):x}
   document.querySelectorAll('dialog.bx').forEach(function(d){d.addEventListener('click',function(e){if(e.target===d||e.target.closest('[data-x]'))d.close()})});
+  // "Online booking opens soon" window: create an account, or join the newsletter (same double opt-in as the footer form)
+  (function(){
+    var d=document.getElementById('soond');if(!d)return;
+    document.getElementById('sonreg').addEventListener('click',function(){d.close();var a=document.querySelector('#menu [data-open="register"]');if(a)a.click()});
+    var f=document.getElementById('sonf'),m=document.getElementById('sonmsg'),em=document.getElementById('sonemail'),ok=document.getElementById('sonok'),b=f.querySelector('button');
+    f.addEventListener('submit',function(e){
+      e.preventDefault();m.className='bx-msg err';
+      var v=em.value.trim().toLowerCase();
+      if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){m.textContent=T('Please enter a valid email address.');em.focus();return}
+      if(!ok.checked){m.textContent=T('Please accept to continue.');ok.focus();return}
+      var sb=window.__sb;if(!sb){m.textContent=T('This service is not available right now. Please try again later.');return}
+      function done(){b.disabled=false;m.className='bx-msg ok';m.textContent=T('Almost done: we sent you an email. Please click the link in it to confirm your subscription.');
+        try{window.bvTrack&&window.bvTrack('newsletter',{src:'prelaunch'})}catch(x){}
+        try{sb.functions.invoke('bunavia-agent',{body:{action:'newsletter',email:v}}).catch(function(){})}catch(x){}}
+      b.disabled=true;
+      sb.from('newsletter_signups').insert({email:v,language:document.documentElement.lang||'en'}).then(function(r){if(!r.error||r.error.code==='23505')return done();b.disabled=false;m.textContent=T('Something went wrong. Please try again or contact us at info@bunavia.com.')},function(){b.disabled=false;m.textContent=T('Something went wrong. Please try again or contact us at info@bunavia.com.')});
+    });
+  })();
   // Branches (menu)
   (function(){var d=document.getElementById('brd');function op(e){if(e)e.preventDefault();var m=document.getElementById('menu'),b=document.querySelector('.burger');if(m&&!m.hidden){m.hidden=true;if(b)b.setAttribute('aria-expanded','false')}try{d.showModal()}catch(x){d.setAttribute('open','')}}
     var l=document.getElementById('brl');if(l)l.addEventListener('click',op);if(location.hash==='#branches')op();})();

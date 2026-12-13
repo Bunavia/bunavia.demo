@@ -15,7 +15,10 @@ const fails = []; let checks = 0;
 function ok(cond, what) { checks++; if (!cond) { fails.push(what); console.log('  ✗ ' + what); } }
 const ignore = (m) => /tainted|getImageData|Failed to fetch|ERR_|net::/i.test(m);
 async function ctx(b, opts, mock) {
+  const pre = opts && opts.prelaunch; if (opts) delete opts.prelaunch;
   const c = await b.newContext(opts);
+  // The site is in "online booking opens soon" mode; the booking tests run as a team member with ?preview=1
+  if (!pre) await c.addInitScript(() => { try { sessionStorage.setItem('bv_preview', '1'); } catch (e) {} });
   await c.route('**/*', (r) => { const u = r.request().url();
     if (u.includes('supabase-js')) return r.fulfill({ body: mock || MOCK_SITE, contentType: 'application/javascript' });
     return u.startsWith(BASE) ? r.continue() : r.abort(); });
@@ -138,6 +141,31 @@ function inDays(n) { const d = new Date(); d.setDate(d.getDate() + n); return d.
       ok(ins.length === 1 && ins[0].company === 'Test Travel' && ins[0].source === 'email' && ins[0].language === 'en', 'partner application is saved with its language and source');
       ok(await p.$eval('#done', (e) => !e.hidden), 'partner page thanks the applicant');
       ok(!errs.length, 'partner page has no script errors ' + errs.join(' | '));
+      await c.close();
+    }
+    // 2c2. Before the launch: a search opens the "online booking opens soon" window, with no prices or booking
+    console.log('2c2. Before the launch');
+    for (const [lang, title] of [['en', 'Online booking opens soon'], ['sq', 'Rezervimet online hapen së shpejti']]) {
+      const c = await ctx(b, { viewport: { width: 390, height: 844 }, prelaunch: true }); const p = await c.newPage(); const errs = [];
+      p.on('pageerror', (e) => { if (!ignore(e.message)) errs.push(e.message); });
+      await c.addInitScript((l) => { try { localStorage.setItem('bv_lang', l); } catch (e) {} }, lang);
+      await p.goto(BASE + 'index.html'); await p.waitForTimeout(300);
+      await p.fill('#from', 'Prishtina (PRN)'); await p.fill('#to', 'Zurich (ZRH)');
+      await p.$eval('#dep', (e, v) => { e.value = v; }, inDays(20)); await p.$eval('#ret', (e, v) => { e.value = v; }, inDays(27));
+      await p.$eval('#q', (f) => f.requestSubmit()); await p.waitForTimeout(700);
+      ok(await p.$eval('#soond', (d) => d.open) && await p.$eval('#sont', (e) => e.textContent.trim()) === title, `${lang}: search opens the "coming soon" window`);
+      ok(/→/.test(await p.$eval('#sonsub', (e) => e.textContent)), `${lang}: the window shows the route that was searched`);
+      ok(await p.evaluate(() => document.getElementById('rview').hidden && !document.querySelector('#rvlist .fc') && document.getElementById('rvload').hidden), `${lang}: no prices, results or booking are shown`);
+      if (lang === 'en') {
+        await p.click('#sonf button'); ok(/valid email/.test(await p.$eval('#sonmsg', (e) => e.textContent)), 'notify form checks the email');
+        await p.fill('#sonemail', 'test@example.com'); await p.check('#sonok'); await p.click('#sonf button'); await p.waitForTimeout(300);
+        ok(/Almost done/.test(await p.$eval('#sonmsg', (e) => e.textContent)), 'notify form signs up for the newsletter');
+        await p.click('#sonreg'); await p.waitForTimeout(300);
+        ok(await p.$eval('#soond', (d) => !d.open) && await p.$eval('#pr', (e) => !e.hidden), '"Create a free account" opens the registration form');
+        await p.goto(BASE + 'index.html?from=Prishtina%20(PRN)&to=Munich%20(MUC)&dep=' + inDays(30) + '&trip=One-way'); await p.waitForTimeout(800);
+        ok(await p.$eval('#soond', (d) => d.open) && !/from=/.test(p.url()), 'a shared search link also opens the window');
+      }
+      ok(!errs.length, `${lang}: no script errors ` + errs.join(' | '));
       await c.close();
     }
     // 2d1. Popular routes: same format, 4 destinations that change every day; price matches the search
