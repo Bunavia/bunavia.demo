@@ -3572,7 +3572,7 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
     var days=new Date(view.getFullYear(),view.getMonth()+1,0).getDate(),min=one?(one.min&&one.min>t?one.min:t):(w==='ret'?plus(sd,0):t);if(min<t)min=t;
     // Prices for each day of this month (only when "From" and "To" are filled in)
     function dOnly(){var x=document.getElementById('direct');return !!(x&&x.checked)}
-    var cfg=window.BV_CONFIG||{},PR={},cut=null,showP=!one&&cfg.calendarPrices!==false&&!!window.__calFare;
+    var cfg=window.BV_CONFIG||{},PR={},cut=null,showP=!one&&cfg.calendarPrices!==false&&!!window.__calFare&&!(window.__preLaunch&&window.__preLaunch()); // no prices before the launch
     var none=false;
     if(showP){var vals=[],known=false;for(var x=1;x<=days;x++){var vx=isoL(new Date(view.getFullYear(),view.getMonth(),x));if(vx<min)continue;var fx;try{fx=window.__calFare(vx,w==='ret')}catch(e){}if(fx!==undefined)known=true;if(fx!=null){PR[vx]=fx;vals.push(fx)}}
       if(vals.length){vals.sort(function(a,b){return a-b});cut=vals[Math.max(0,Math.floor((vals.length-1)/4))]}else if(known)none=true;else showP=false}

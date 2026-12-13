@@ -151,6 +151,15 @@ function inDays(n) { const d = new Date(); d.setDate(d.getDate() + n); return d.
       await c.addInitScript((l) => { try { localStorage.setItem('bv_lang', l); } catch (e) {} }, lang);
       await p.goto(BASE + 'index.html'); await p.waitForTimeout(300);
       await p.fill('#from', 'Prishtina (PRN)'); await p.fill('#to', 'Zurich (ZRH)');
+      await p.click('#depb'); await p.waitForTimeout(300);
+      ok(await p.$eval('#dpk', (d) => d.open) && await p.$eval('#dpkg', (g) => !g.classList.contains('wp') && !g.querySelector('.hp') && !/€/.test(g.textContent)) && await p.$eval('#dpklg', (e) => e.hidden), `${lang}: the calendar shows no prices before the launch`);
+      if (lang === 'en') {
+        const c2 = await ctx(b, { viewport: { width: 390, height: 844 } }); const p2 = await c2.newPage();
+        await p2.goto(BASE + 'index.html'); await p2.waitForTimeout(300); await p2.fill('#from', 'Prishtina (PRN)'); await p2.fill('#to', 'Zurich (ZRH)'); await p2.click('#depb'); await p2.waitForTimeout(300);
+        ok(await p2.$eval('#dpkg', (g) => g.classList.contains('wp') && !!g.querySelector('.hp')), 'with ?preview=1 the calendar still shows prices');
+        await c2.close();
+      }
+      await p.keyboard.press('Escape'); await p.waitForTimeout(200);
       await p.$eval('#dep', (e, v) => { e.value = v; }, inDays(20)); await p.$eval('#ret', (e, v) => { e.value = v; }, inDays(27));
       await p.$eval('#q', (f) => f.requestSubmit()); await p.waitForTimeout(700);
       ok(await p.$eval('#soond', (d) => d.open) && await p.$eval('#sont', (e) => e.textContent.trim()) === title, `${lang}: search opens the "coming soon" window`);
