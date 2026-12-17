@@ -1019,7 +1019,7 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
 <script>
 (function(){
   // Texts for de/fr/sq live in i18n/<lang>.js; only the visitor's language is loaded.
-  var D=window.BV_I18N=window.BV_I18N||{},lang='en',IV='20261213b';D.de=D.de||{};D.fr=D.fr||{};D.sq=D.sq||{};
+  var D=window.BV_I18N=window.BV_I18N||{},lang='en',IV='20261217a';D.de=D.de||{};D.fr=D.fr||{};D.sq=D.sq||{};
   function pickLang(){return window.bvPickLang?bvPickLang(['en','de','fr','sq']):'en'} // rules in bv-lang.js
   function loadLang(l,cb){if(l==='en'||(window.BV_I18N_L||{})[l])return cb();var s=document.createElement('script');s.src='i18n/'+l+'.js?v='+IV;s.onload=s.onerror=function(){cb()};document.head.appendChild(s)}
   lang=pickLang();
