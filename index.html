@@ -3445,9 +3445,12 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
     if(!$('clok').checked){setMsg(m,'err',T('Please accept to continue.'));$('clok').focus();return}
     if(!sb)return setMsg(m,'err',T('This service is not available right now. Please try again later.'));
     b.disabled=true;
-    sb.from('club_waitlist').insert({email:em.value.trim().toLowerCase(),language:document.documentElement.lang||'en'}).then(function(r){
+    var v=em.value.trim().toLowerCase();
+    sb.from('club_waitlist').insert({email:v,language:document.documentElement.lang||'en'}).then(function(r){
       b.disabled=false;if(r.error&&r.error.code!=='23505')return setMsg(m,'err',T('Something went wrong. Please try again.'));
-      setMsg(m,'ok',T('Thank you! You are on the BUNAVIA Club waiting list.'));em.value='';$('clok').checked=false;
+      setMsg(m,'ok',T('Almost done: we sent you an email. Please click the link in it to confirm your subscription.'));
+      try{sb.functions.invoke('club-confirm',{body:{email:v}}).catch(function(){})}catch(x){}
+      em.value='';$('clok').checked=false;
     }).catch(function(){b.disabled=false;setMsg(m,'err',T('Something went wrong. Please try again.'))});
   });
   // ---------- Group request (10+) ----------

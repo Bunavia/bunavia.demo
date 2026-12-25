@@ -183,6 +183,17 @@ function inDays(n) { const d = new Date(); d.setDate(d.getDate() + n); return d.
         await p.click('#sonf button'); ok(/valid email/.test(await p.$eval('#sonmsg', (e) => e.textContent)), 'notify form checks the email');
         await p.fill('#sonemail', 'test@example.com'); await p.check('#sonok'); await p.click('#sonf button'); await p.waitForTimeout(300);
         ok(/Almost done/.test(await p.$eval('#sonmsg', (e) => e.textContent)), 'notify form signs up for the newsletter');
+        // BUNAVIA Club waiting list: saved, then a confirmation email is requested; club.html confirms or removes
+        { const q = await c.newPage(); await q.goto(BASE + 'index.html'); await q.waitForTimeout(800);
+          const club = await q.evaluate(async () => { const got = []; window.__sb.functions = { invoke: (n, o) => { got.push(n + ':' + o.body.email); return Promise.resolve({}); } };
+            document.getElementById('clemail').value = ' Test@Example.com '; document.getElementById('clok').checked = true; document.getElementById('clubf').requestSubmit();
+            await new Promise((r) => setTimeout(r, 300)); return [got.join(), document.getElementById('clmsg').textContent, window.__calls.filter((x) => x[1] === 'club_waitlist').length]; });
+          ok(club[0] === 'club-confirm:test@example.com' && /Almost done/.test(club[1]) && club[2] === 1, 'Club form saves the email and asks for a confirmation email (' + club.join(' | ') + ')');
+          for (const [act, fn] of [['confirm', 'club_confirm'], ['unsubscribe', 'club_unsubscribe']]) {
+            await q.goto(BASE + 'club.html?a=' + act + '&t=00000000-0000-4000-8000-000000000000'); await q.waitForTimeout(300);
+            ok(await q.evaluate((n) => window.__calls.some((x) => x[0] === 'rpc' && x[1] === n), fn), 'club.html calls ' + fn);
+          }
+          await q.close(); }
         await p.click('#sonreg'); await p.waitForTimeout(300);
         ok(await p.$eval('#soond', (d) => !d.open) && await p.$eval('#pr', (e) => !e.hidden), '"Create a free account" opens the registration form');
         await p.goto(BASE + 'index.html?from=Prishtina%20(PRN)&to=Munich%20(MUC)&dep=' + inDays(30) + '&trip=One-way'); await p.waitForTimeout(800);
