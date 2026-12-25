@@ -10,6 +10,7 @@
   if (C.track === false || window.__bvTrack) return;
   if (/^(localhost|127\.|\[::1\])/.test(location.hostname) && !/[?&]track=1/.test(location.search)) return;
   if (navigator.globalPrivacyControl === true) return; // browser asks not to be tracked
+  try { if (localStorage.getItem('bv_nostats') === '1') return; } catch (e) {} // visitor turned statistics off (cookie policy)
   var URL = 'https://sxhmsjnyddzdbexmrkok.supabase.co/rest/v1/rpc/track_events';
   var KEY = 'sb_publishable_Bq1gCMyeOtKvWzfjRb6hHw_dvPe2_ZQ';
 
